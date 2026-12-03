@@ -734,6 +734,36 @@ public class ParserTests
         Assert.That(literalText!.RawText, Is.EqualTo(input));
     }
 
+    [TestCase("<script></")] // input ends inside a closing tag
+    [TestCase("<style></")]
+    [TestCase("<script>x</")]
+    public void ParseInputAsHtml_EndOfInputInsideClosingTag_IsLiteralText(string input)
+    {
+        var parser = GetRegularParser(new SmartSettings
+        {
+            StringFormatCompatibility = false,
+            Parser = new ParserSettings { ErrorAction = ParseErrorAction.ThrowError, ParseInputAsHtml = true }
+        });
+
+        var result = parser.ParseFormat(input);
+
+        Assert.That(result.Items, Has.Count.EqualTo(1));
+        Assert.That(((LiteralText) result.Items[0]).RawText, Is.EqualTo(input));
+    }
+
+    [TestCase("{0:x(")] // formatter options open at end of input
+    [TestCase("{0:x(ab")]
+    public void ParseNamedFormatterOptions_EndOfInput_ThrowsParsingErrors(string input)
+    {
+        var parser = GetRegularParser(new SmartSettings
+        {
+            StringFormatCompatibility = false,
+            Parser = new ParserSettings { ErrorAction = ParseErrorAction.ThrowError }
+        });
+
+        Assert.That(() => parser.ParseFormat(input), Throws.TypeOf<ParsingErrors>());
+    }
+
     #region * Parse HTML input without ParserSetting 'IsHtml'
 
     /// <summary>

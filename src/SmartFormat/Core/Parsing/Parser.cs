@@ -644,35 +644,33 @@ public class Parser
     private void ParseFormatOptions(ParserState state)
     {
         state.Index.NamedFormatterOptionsStart = state.Index.Current;
+        var cursor = state.CreateCursor();
 
-        var nextChar = state.InputFormat[state.Index.SafeAdd(state.Index.Current, 1)];
         // Handle empty options()
-        if (_formatOptionsTerminatorChars.Contains(nextChar)) return;
+        if (cursor.TryPeek(1, out var nextChar) && _formatOptionsTerminatorChars.Contains(nextChar)) return;
 
-        while (++state.Index.Current < state.Index.ObjectLength)
+        cursor.Advance();
+        while (!cursor.IsAtEnd)
         {
-            nextChar = state.InputFormat[state.Index.SafeAdd(state.Index.Current, 1)];
             // Skip escaped terminating characters
-            if (state.InputFormat[state.Index.Current] == _parserSettings.CharLiteralEscapeChar &&
-                (_formatOptionsTerminatorChars.Contains(nextChar) ||
-                 EscapedLiteral.TryGetChar(nextChar, out _, true, false)))
+            if (cursor.Is(0, _parserSettings.CharLiteralEscapeChar) && cursor.TryPeek(1, out var escapedChar) &&
+                (_formatOptionsTerminatorChars.Contains(escapedChar) ||
+                 EscapedLiteral.TryGetChar(escapedChar, out _, true, false)))
             {
-                state.Index.Current = state.Index.SafeAdd(state.Index.Current, 1);
-                if (_formatOptionsTerminatorChars.Contains(
-                        state.InputFormat[state.Index.SafeAdd(state.Index.Current, 1)]))
+                cursor.Advance();
+                if (cursor.TryPeek(1, out var charAfterEscaped) && _formatOptionsTerminatorChars.Contains(charAfterEscaped))
                 {
                     return;
                 }
-
-                continue;
             }
-
             // End of parsing options, when the NEXT character is terminating,
             // because this character will be handled in the Parser.ParseFormat main loop.
-            if (_formatOptionsTerminatorChars.Contains(state.InputFormat[state.Index.Current + 1]))
+            else if (cursor.TryPeek(1, out var terminatorCandidate) && _formatOptionsTerminatorChars.Contains(terminatorCandidate))
             {
                 return;
             }
+
+            cursor.Advance();
         }
     }
 
@@ -688,23 +686,25 @@ public class Parser
         var scriptTagName = "script".AsSpan();
         var styleTagName = "style".AsSpan();
 
+        var cursor = state.CreateCursor();
+
         // The first position is the start of an HTML tag
         // Move forward to the tag name
-        state.Index.Current++;
+        cursor.Advance();
 
         // Is it a script tag starting with <script
         var currentTagName = ReadOnlySpan<char>.Empty;
-        if (state.InputFormat.AsSpan(state.Index.Current).StartsWith(scriptTagName, StringComparison.InvariantCultureIgnoreCase))
+        if (cursor.Input.AsSpan(cursor.Position).StartsWith(scriptTagName, StringComparison.InvariantCultureIgnoreCase))
         {
             currentTagName = scriptTagName;
-            state.Index.Current += currentTagName.Length;
+            cursor.Advance(currentTagName.Length);
         }
 
         // Is it a style tag starting with <style
-        if (state.InputFormat.AsSpan(state.Index.Current).StartsWith(styleTagName, StringComparison.InvariantCultureIgnoreCase))
+        if (cursor.Input.AsSpan(cursor.Position).StartsWith(styleTagName, StringComparison.InvariantCultureIgnoreCase))
         {
             currentTagName = styleTagName;
-            state.Index.Current += currentTagName.Length;
+            cursor.Advance(currentTagName.Length);
         }
 
         // Not a tag we should parse, stop processing
@@ -718,24 +718,24 @@ public class Parser
         while (true)
         {
             // done
-            if (state.Index.Current >= state.InputFormat.Length) return;
+            if (cursor.IsAtEnd) return;
 
             #region ** Quoted characters (inside of single quotes or double quotes) **
 
             // text inside quotes (e.g.: const variable = "</script>"; could mix-up the parser
             switch (isQuoting)
             {
-                case false when state.InputFormat[state.Index.Current] == '\'' || state.InputFormat[state.Index.Current] == '\"':
+                case false when cursor.Current == '\'' || cursor.Current == '\"':
                     isQuoting = !isQuoting;
-                    endQuoteChar = state.InputFormat[state.Index.Current];  // start and end quoting char must be equal
-                    state.Index.Current++;
+                    endQuoteChar = cursor.Current;  // start and end quoting char must be equal
+                    cursor.Advance();
                     continue;
-                case true when state.InputFormat[state.Index.Current] == endQuoteChar:
+                case true when cursor.Current == endQuoteChar:
                     isQuoting = !isQuoting;
-                    state.Index.Current++;
+                    cursor.Advance();
                     continue;
                 case true:
-                    state.Index.Current++;
+                    cursor.Advance();
                     continue;
             }
 
@@ -744,23 +744,23 @@ public class Parser
             #region ** Parse script and style tags **
 
             // Is it a self-closing tag like <script/>
-            if (IsSelfClosingTag(state, currentTagName))
+            if (IsSelfClosingTag(cursor, currentTagName))
             {
-                state.Index.Current++;
+                cursor.Advance();
                 return;
             }
 
             // Is it the begin of </script> or </style>?
-            if (IsBeginOfClosingTag(state, currentTagName))
+            if (IsBeginOfClosingTag(cursor, currentTagName))
             {
-                state.Index.Current = state.Index.SafeAdd(state.Index.Current, 2 + currentTagName.Length);  // move behind tag name
-                if (state.Index.Current < state.InputFormat.Length && state.InputFormat[state.Index.Current] == '>')   // closing char
+                cursor.Advance(2 + currentTagName.Length);  // move behind tag name
+                if (cursor.Is(0, '>'))   // closing char
                     return;
             }
 
-            if (state.InputFormat.Length > state.Index.Current)
+            if (!cursor.IsAtEnd)
             {
-                state.Index.Current++;
+                cursor.Advance();
                 continue;
             }
 
@@ -772,21 +772,21 @@ public class Parser
         }
     }
 
-    private static bool IsSelfClosingTag(ParserState state, ReadOnlySpan<char> currentTagName)
+    private static bool IsSelfClosingTag(InputCursor cursor, ReadOnlySpan<char> currentTagName)
     {
-        return state.InputFormat[state.Index.Current] == '/' && state.InputFormat[state.Index.Current + 1] == '>' &&
-            state.InputFormat
-                .AsSpan(state.Index.Current - 1 - currentTagName.Length)
+        return cursor.Is(0, '/') && cursor.Is(1, '>') &&
+            cursor.Input
+                .AsSpan(cursor.Position - 1 - currentTagName.Length)
                 .StartsWith(currentTagName, StringComparison.InvariantCultureIgnoreCase);
     }
 
-    private static bool IsBeginOfClosingTag(ParserState state, ReadOnlySpan<char> currentTagName)
+    private static bool IsBeginOfClosingTag(InputCursor cursor, ReadOnlySpan<char> currentTagName)
     {
-        return state.InputFormat[state.Index.Current] == '<'
-               && state.InputFormat[state.Index.Current + 1] == '/'
+        return cursor.Is(0, '<')
+               && cursor.Is(1, '/')
                && currentTagName != ReadOnlySpan<char>.Empty
-               && state.InputFormat
-                   .AsSpan(state.Index.Current + 2)
+               && cursor.Input
+                   .AsSpan(cursor.Position + 2)
                    .StartsWith(currentTagName, StringComparison.InvariantCultureIgnoreCase);
     }
 

@@ -33,6 +33,11 @@ internal sealed partial class ParserState
     }
 
     /// <summary>
+    /// Creates a cursor that reads the <see cref="InputFormat"/> and moves <see cref="IndexContainer.Current"/>.
+    /// </summary>
+    public InputCursor CreateCursor() => new(InputFormat, Index);
+
+    /// <summary>
     /// Clears and resets the state.
     /// </summary>
     public void Clear()
