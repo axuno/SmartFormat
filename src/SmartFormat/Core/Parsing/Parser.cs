@@ -6,6 +6,9 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
+#if NET8_0_OR_GREATER
+using System.Buffers;
+#endif
 using SmartFormat.Core.Settings;
 using SmartFormat.Pooling.SmartPools;
 
@@ -39,6 +42,11 @@ public class Parser
     private readonly ParserSettings _parserSettings;
     private readonly CharSet _selectorChars;
     private readonly CharSet _formatOptionsTerminatorChars;
+#if NET8_0_OR_GREATER
+    private readonly SearchValues<char> _literalTextSearchValues;
+#else
+    private readonly char[] _literalTextSpecialChars;
+#endif
 
     #endregion
 
@@ -69,6 +77,17 @@ public class Parser
         _formatOptionsTerminatorChars = new CharSet(ParserSettings.FormatOptionsTerminatorChars.AsSpan());
         // Selector chars can be an allowlist or blocklist:
         _selectorChars = _parserSettings.GetSelectorChars();
+
+        // '<' is included even if ParseInputAsHtml is false, because it is then a no-op and only costs an extra stop.
+        var literalTextSpecialChars = new[]
+        {
+            ParserSettings.PlaceholderBeginChar, ParserSettings.PlaceholderEndChar, '<', _parserSettings.CharLiteralEscapeChar
+        };
+#if NET8_0_OR_GREATER
+        _literalTextSearchValues = SearchValues.Create(literalTextSpecialChars);
+#else
+        _literalTextSpecialChars = literalTextSpecialChars;
+#endif
     }
 
     #endregion
@@ -202,6 +221,19 @@ public class Parser
 
         for (indexContainer.Current = 0; indexContainer.Current < state.InputFormat.Length; indexContainer.Current++)
         {
+            // Literal text without a pending named formatter only changes state at special characters, so skip ahead
+            if (currentContext == ParseContext.LiteralText && indexContainer.NamedFormatterStart == PositionUndefined)
+            {
+                var nextSpecialIndex = IndexOfNextLiteralTextSpecialChar(state.InputFormat, indexContainer.Current);
+                if (nextSpecialIndex < 0)
+                {
+                    indexContainer.Current = state.InputFormat.Length;
+                    break;
+                }
+
+                indexContainer.Current = nextSpecialIndex;
+            }
+
             var inputChar = state.InputFormat[indexContainer.Current];
 
             switch (currentContext)
@@ -229,6 +261,21 @@ public class Parser
 
         ParsingErrorsPool.Instance.Return(parsingErrors);
         return state.ResultFormat;
+    }
+
+    /// <summary>
+    /// Returns the index of the next character at or after <paramref name="start"/> that can change
+    /// the parser state in <see cref="ParseContext.LiteralText"/>, or -1 if there is none.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private int IndexOfNextLiteralTextSpecialChar(string input, int start)
+    {
+#if NET8_0_OR_GREATER
+        var index = input.AsSpan(start).IndexOfAny(_literalTextSearchValues);
+        return index < 0 ? -1 : start + index;
+#else
+        return input.IndexOfAny(_literalTextSpecialChars, start);
+#endif
     }
 
     /// <summary>
