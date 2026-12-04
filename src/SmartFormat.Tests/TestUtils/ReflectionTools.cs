@@ -32,7 +32,7 @@ public static class ReflectionTools
             }
         }
 
-#if NET6_0_OR_GREATER
+#if NET6_0_OR_GREATER && !LIBRARY_NETSTANDARD
         ArgumentNullException.ThrowIfNull(assembly, nameof(assembly));
         ArgumentNullException.ThrowIfNull(genericTypeDefinition, nameof(genericTypeDefinition));
 #else

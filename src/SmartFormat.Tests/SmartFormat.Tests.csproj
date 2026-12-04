@@ -37,9 +37,31 @@
         <DefineConstants>RELEASE</DefineConstants>
     </PropertyGroup>
 
-    <ItemGroup>
-        <ProjectReference Include="..\SmartFormat.Net\SmartFormat.Net.csproj" />
-    </ItemGroup>
+    <Choose>
+        <!-- Default: normal project reference for local development -->
+        <When Condition="'$(LibraryTfm)' == ''">
+            <ItemGroup>
+                <ProjectReference Include="..\SmartFormat.Net\SmartFormat.Net.csproj" />
+            </ItemGroup>
+        </When>
+        <!-- CI override: reference pre-built SmartFormat assemblies for the requested TFM -->
+        <Otherwise>
+            <PropertyGroup Condition="$([System.String]::Copy('$(LibraryTfm)').StartsWith('netstandard'))">
+                <DefineConstants>$(DefineConstants);LIBRARY_NETSTANDARD</DefineConstants>
+            </PropertyGroup>
+            <ItemGroup>
+                <Reference Include="..\SmartFormat.Net\bin\$(Configuration)\$(LibraryTfm)\SmartFormat*.dll" />
+            </ItemGroup>
+            <!-- Direct PackageReferences needed because direct DLL <Reference> does not flow transitive NuGet packages -->
+            <ItemGroup>
+                <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+                <PackageReference Include="System.Text.Json" Version="8.0.5" Condition="'$(LibraryTfm)' == 'netstandard2.0' Or '$(LibraryTfm)' == 'netstandard2.1'" />
+                <PackageReference Include="ZString" Version="2.6.0" />
+                <PackageReference Include="System.Memory" Version="4.6.0" />
+                <PackageReference Include="System.ValueTuple" Version="4.5.0" />
+            </ItemGroup>
+        </Otherwise>
+    </Choose>
 
     <ItemGroup>
         <Compile Update="Localization\LocTest1.Designer.cs">
