@@ -1,11 +1,9 @@
-<img src="https://raw.githubusercontent.com/axuno/SmartFormat.NET/main/SmartFormat.svg" width="100" alt="Logo">
+<img src="https://raw.githubusercontent.com/axuno/SmartFormat/main/SmartFormat.svg" width="100" alt="Logo">
 
-[![GitHub release](https://img.shields.io/github/release/axuno/smartformat.net.svg?sort=semver)](https://github.com/axuno/SmartFormat.Net/releases/latest)
-[![License: MIT](https://img.shields.io/badge/License-MIT-brightgreen.svg)](https://github.com/axuno/SmartFormat.Net/blob/main/License.txt)
-[![AppVeyor build status windows](https://img.shields.io/appveyor/job/build/axuno/smartformat/windows/version/v3.0?label=windows%20build)](https://ci.appveyor.com/project/axuno/smartformat/branch/version/v3.0)
-[![AppVeyor build status linux](https://img.shields.io/appveyor/job/build/axuno/smartformat/linux/version/v3.0?label=linux%20build)](https://ci.appveyor.com/project/axuno/smartformat/branch/version/v3.0)
-
-[![AppVeyor tests](https://img.shields.io/appveyor/tests/axuno/SmartFormat.svg)](https://ci.appveyor.com/project/axuno/SmartFormat/branch/main/tests)
+[![GitHub release](https://img.shields.io/github/release/axuno/smartformat.net.svg?sort=semver)](https://github.com/axuno/SmartFormat/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-brightgreen.svg)](https://github.com/axuno/SmartFormat/blob/main/License.txt)
+[![Linux Tests](https://github.com/axuno/SmartFormat/actions/workflows/LinuxTestsTfm.yml/badge.svg)](https://github.com/axuno/SmartFormat/actions/workflows/LinuxTestsTfm.yml?branch=main)
+[![Windows Tests](https://github.com/axuno/SmartFormat/actions/workflows/CodeQuality.yml/badge.svg)](https://github.com/axuno/SmartFormat/actions/workflows/CodeQuality.yml?branch=main)
 [![codecov](https://codecov.io/gh/axuno/SmartFormat/branch/main/graph/badge.svg)](https://codecov.io/gh/axuno/SmartFormat)
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=axuno_SmartFormat&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=axuno_SmartFormat)
 
