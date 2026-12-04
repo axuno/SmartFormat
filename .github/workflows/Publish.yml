@@ -55,16 +55,16 @@ jobs:
         ref: ${{ steps.resolve.outputs.TAG_NAME }}
 
     - name: Remove Demo
-      run: dotnet sln ./src/SmartFormat.sln remove ./src/Demo/Demo.csproj
+      run: dotnet sln ./src/SmartFormat.slnx remove ./src/Demo/Demo.csproj
 
     - name: Restore dependencies
-      run: dotnet restore ./src/SmartFormat.sln
+      run: dotnet restore ./src/SmartFormat.slnx
 
     - name: Build
-      run: dotnet build ./src/SmartFormat.sln --no-restore --configuration Release -p:nowarn=1591
+      run: dotnet build ./src/SmartFormat.slnx --no-restore --configuration Release -p:nowarn=1591
 
     - name: Test
-      run: dotnet test ./src/SmartFormat.sln --no-build --configuration Release --verbosity quiet
+      run: dotnet test ./src/SmartFormat.slnx --no-build --configuration Release --verbosity quiet
 
   publish:
     runs-on: ubuntu-24.04
@@ -103,13 +103,13 @@ jobs:
         echo "Assembly Version: $AssemblyVersion"
 
     - name: Restore dependencies
-      run: dotnet restore ./src/SmartFormat.Deploy.sln
+      run: dotnet restore ./src/SmartFormat.Deploy.slnx
 
     - name: Build and pack for publishing
       run: |  
         # For version e.g. "3.1.0-pre.1", the FileVersion will be "3.1.0" and the AssemblyVersion will be "3.0.0"
         # AssemblyVersion must only change for major releases
-        dotnet build ./src/SmartFormat.Deploy.sln --configuration Release \
+        dotnet build ./src/SmartFormat.Deploy.slnx --configuration Release \
           -p:Version=${{env.VERSION}} \
           -p:FileVersion=${{env.FILE_VERSION}} \
           -p:AssemblyVersion=${{env.ASSEMBLY_VERSION}} \
@@ -118,7 +118,7 @@ jobs:
           -p:SymbolPackageFormat=snupkg \
           -p:ContinuousIntegrationBuild=true
         
-        dotnet pack ./src/SmartFormat.Deploy.sln --configuration Release \
+        dotnet pack ./src/SmartFormat.Deploy.slnx --configuration Release \
           -p:Version=${{env.VERSION}} \
           -p:IncludeSymbols=true \
           -p:SymbolPackageFormat=snupkg \

@@ -1,0 +1,14 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Demo/Demo.csproj" />
+  <Project Path="SmartFormat.Extensions.Newtonsoft.Json/SmartFormat.Extensions.Newtonsoft.Json.csproj" />
+  <Project Path="SmartFormat.Extensions.System.Text.Json/SmartFormat.Extensions.System.Text.Json.csproj" />
+  <Project Path="SmartFormat.Extensions.Time/SmartFormat.Extensions.Time.csproj" />
+  <Project Path="SmartFormat.Extensions.Xml/SmartFormat.Extensions.Xml.csproj" />
+  <Project Path="SmartFormat.Net/SmartFormat.Net.csproj" />
+  <Project Path="SmartFormat.Tests/SmartFormat.Tests.csproj" />
+  <Project Path="SmartFormat/SmartFormat.csproj" />
+</Solution>
