@@ -5,7 +5,7 @@
 # to native line endings on checkout:
 *.csproj text
 *.nuspec text
-*.sln eol=crlf
+*.slnx eol=crlf
 *.msg text
 *.txt text
 *.yml text
@@ -27,7 +27,7 @@
 *.ts text
 
 # Declare files that will always have CRLF line endings on checkout.
-*.sln text eol=crlf
+*.slnx text eol=crlf
 *.{cmd,[cC][mM][dD]} text eol=crlf
 *.{bat,[bB][aA][tT]} text eol=crlf
 
