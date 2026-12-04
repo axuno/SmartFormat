@@ -627,9 +627,7 @@ public class ParserTests
     public void Selector_With_Nullable_Operator_Character(string formatString)
     {
         // contiguous operator characters are parsed as "ONE operator string"
-
-        var regex = new Regex(@"\{(?<Sel_0>[a-zA-Z0-9]+)(?<Sel_1_Op>[\?\.|\[]+)(?<Sel_1>\d*)(?<Sel_2_Op>[\?|\.|\]]+)(?<Sel_2>[a-zA-Z0-9]+)\}",
-            RegexOptions.None);
+        var regex = new Regex(@"\{(?<Sel_0>[a-zA-Z0-9]+)(?<Sel_1_Op>[\?\.|\[]+)(?<Sel_1>\d*)(?<Sel_2_Op>[\?|\.|\]]+)(?<Sel_2>[a-zA-Z0-9]+)\}", RegexOptions.None); // NOSONAR
         var reMatches = regex.Matches(formatString);
         var numOfSelectors = (reMatches[0].Groups["Sel_0"].Value == string.Empty ? 0 : 1) +
                              (reMatches[0].Groups["Sel_1"].Value == string.Empty ? 0 : 1) +
@@ -732,6 +730,63 @@ public class ParserTests
         var literalText = result.Items[0] as LiteralText;
         Assert.That(literalText, Is.Not.Null);
         Assert.That(literalText!.RawText, Is.EqualTo(input));
+    }
+
+    [TestCase("<script></")] // input ends inside a closing tag
+    [TestCase("<style></")]
+    [TestCase("<script>x</")]
+    public void ParseInputAsHtml_EndOfInputInsideClosingTag_IsLiteralText(string input)
+    {
+        var parser = GetRegularParser(new SmartSettings
+        {
+            StringFormatCompatibility = false,
+            Parser = new ParserSettings { ErrorAction = ParseErrorAction.ThrowError, ParseInputAsHtml = true }
+        });
+
+        var result = parser.ParseFormat(input);
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Items, Has.Count.EqualTo(1));
+            Assert.That(((LiteralText) result.Items[0]).RawText, Is.EqualTo(input));
+        });
+    }
+
+    [TestCase("{0:x(")] // formatter options open at end of input
+    [TestCase("{0:x(ab")]
+    public void ParseNamedFormatterOptions_EndOfInput_ThrowsParsingErrors(string input)
+    {
+        var parser = GetRegularParser(new SmartSettings
+        {
+            StringFormatCompatibility = false,
+            Parser = new ParserSettings { ErrorAction = ParseErrorAction.ThrowError }
+        });
+
+        Assert.That(() => parser.ParseFormat(input), Throws.TypeOf<ParsingErrors>());
+    }
+
+    [TestCase("{a")] // placeholder left open
+    [TestCase("{a:{b")] // nested placeholder left open
+    [TestCase("{0:x(")] // formatter options left open
+    public void ParseFormat_AfterFailedParse_PooledStateIsReset(string invalidInput)
+    {
+        var parser = GetRegularParser(new SmartSettings
+        {
+            StringFormatCompatibility = false,
+            Parser = new ParserSettings { ErrorAction = ParseErrorAction.ThrowError }
+        });
+
+        // Act: fail a parse, leaving the pooled ParserState mid-parse
+        Assert.That(() => parser.ParseFormat(invalidInput), Throws.TypeOf<ParsingErrors>());
+
+        // Act: parse valid input on the same pooled state
+        var result = parser.ParseFormat("text");
+
+        // Assert: the valid parse returns a single literal item
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Items, Has.Count.EqualTo(1));
+            Assert.That(((LiteralText) result.Items[0]).RawText, Is.EqualTo("text"));
+        });
     }
 
     #region * Parse HTML input without ParserSetting 'IsHtml'
