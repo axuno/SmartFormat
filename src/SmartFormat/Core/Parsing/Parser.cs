@@ -5,6 +5,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using System.Runtime.CompilerServices;
 #if NET8_0_OR_GREATER
 using System.Buffers;
@@ -888,9 +889,9 @@ public class Parser
     /// </summary>
     private static bool HasIssueWithin(ParsingErrors parsingErrors, Placeholder ph)
     {
-        foreach (var issue in parsingErrors.Issues)
+        foreach (var issueIndex in parsingErrors.Issues.Select(issue => issue.Index))
         {
-            if (issue.Index >= ph.StartIndex && issue.Index <= ph.EndIndex) return true;
+            if (issueIndex >= ph.StartIndex && issueIndex <= ph.EndIndex) return true;
         }
 
         return false;

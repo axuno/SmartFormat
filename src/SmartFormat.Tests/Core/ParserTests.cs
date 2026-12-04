@@ -627,9 +627,7 @@ public class ParserTests
     public void Selector_With_Nullable_Operator_Character(string formatString)
     {
         // contiguous operator characters are parsed as "ONE operator string"
-
-        var regex = new Regex(@"\{(?<Sel_0>[a-zA-Z0-9]+)(?<Sel_1_Op>[\?\.|\[]+)(?<Sel_1>\d*)(?<Sel_2_Op>[\?|\.|\]]+)(?<Sel_2>[a-zA-Z0-9]+)\}",
-            RegexOptions.None);
+        var regex = new Regex(@"\{(?<Sel_0>[a-zA-Z0-9]+)(?<Sel_1_Op>[\?\.|\[]+)(?<Sel_1>\d*)(?<Sel_2_Op>[\?|\.|\]]+)(?<Sel_2>[a-zA-Z0-9]+)\}", RegexOptions.None); // NOSONAR
         var reMatches = regex.Matches(formatString);
         var numOfSelectors = (reMatches[0].Groups["Sel_0"].Value == string.Empty ? 0 : 1) +
                              (reMatches[0].Groups["Sel_1"].Value == string.Empty ? 0 : 1) +
@@ -746,9 +744,11 @@ public class ParserTests
         });
 
         var result = parser.ParseFormat(input);
-
-        Assert.That(result.Items, Has.Count.EqualTo(1));
-        Assert.That(((LiteralText) result.Items[0]).RawText, Is.EqualTo(input));
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Items, Has.Count.EqualTo(1));
+            Assert.That(((LiteralText) result.Items[0]).RawText, Is.EqualTo(input));
+        });
     }
 
     [TestCase("{0:x(")] // formatter options open at end of input
@@ -782,8 +782,11 @@ public class ParserTests
         var result = parser.ParseFormat("text");
 
         // Assert: the valid parse returns a single literal item
-        Assert.That(result.Items, Has.Count.EqualTo(1));
-        Assert.That(((LiteralText) result.Items[0]).RawText, Is.EqualTo("text"));
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Items, Has.Count.EqualTo(1));
+            Assert.That(((LiteralText) result.Items[0]).RawText, Is.EqualTo("text"));
+        });
     }
 
     #region * Parse HTML input without ParserSetting 'IsHtml'
