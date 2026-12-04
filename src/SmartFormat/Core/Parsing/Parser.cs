@@ -178,7 +178,7 @@ public class Parser
     /// <summary>
     /// Defines the current state of the parser within the main loop.
     /// </summary>
-    private enum ParseContext
+    internal enum ParseContext
     {
         /// <summary>
         /// Top-level literal text or inside a placeholder's Format section
@@ -214,15 +214,10 @@ public class Parser
 
         var parsingErrors = ParsingErrorsPool.Instance.Get().Initialize(state.ResultFormat);
 
-        // Context variables
-        var currentContext = ParseContext.LiteralText;
-        Placeholder? currentPlaceholder = null;
-        var nestedDepth = 0;
-
         for (indexContainer.Current = 0; indexContainer.Current < state.InputFormat.Length; indexContainer.Current++)
         {
             // Literal text without a pending named formatter only changes state at special characters, so skip ahead
-            if (currentContext == ParseContext.LiteralText && indexContainer.NamedFormatterStart == PositionUndefined)
+            if (state.CurrentContext == ParseContext.LiteralText && indexContainer.NamedFormatterStart == PositionUndefined)
             {
                 var nextSpecialIndex = IndexOfNextLiteralTextSpecialChar(state.InputFormat, indexContainer.Current);
                 if (nextSpecialIndex < 0)
@@ -236,21 +231,19 @@ public class Parser
 
             var inputChar = state.InputFormat[indexContainer.Current];
 
-            switch (currentContext)
+            switch (state.CurrentContext)
             {
                 case ParseContext.SelectorHeader:
-                    ProcessSelector(inputChar, state, parsingErrors, ref currentContext, ref currentPlaceholder,
-                        ref nestedDepth);
+                    ProcessSelector(inputChar, state, parsingErrors);
                     break;
                 case ParseContext.LiteralText:
-                    ProcessLiteralText(inputChar, state, parsingErrors, ref currentContext, ref currentPlaceholder,
-                        ref nestedDepth);
+                    ProcessLiteralText(inputChar, state, parsingErrors);
                     break;
             }
         }
 
         // Finalize parsing and handle any remaining issues
-        FinalizeParsing(state, parsingErrors, currentPlaceholder);
+        FinalizeParsing(state, parsingErrors);
 
         // Check for any parsing errors:
         if (parsingErrors.HasIssues)
@@ -283,8 +276,7 @@ public class Parser
     /// This method is responsible for identifying the start of placeholders, handling escaped characters,
     /// and managing the closing of nested placeholders.
     /// </summary>
-    private void ProcessLiteralText(char inputChar, ParserState state, ParsingErrors parsingErrors,
-        ref ParseContext currentContext, ref Placeholder? currentPlaceholder, ref int nestedDepth)
+    private void ProcessLiteralText(char inputChar, ParserState state, ParsingErrors parsingErrors)
     {
         // We're parsing literal text with an HTML tag
         if (_parserSettings.ParseInputAsHtml && inputChar == '<')
@@ -299,8 +291,8 @@ public class Parser
             if (EscapeLikeStringFormat(ParserSettings.PlaceholderBeginChar, state)) return;
 
             // Context transition
-            CreateNewPlaceholder(ref nestedDepth, state, out currentPlaceholder);
-            currentContext = ParseContext.SelectorHeader;
+            CreateNewPlaceholder(state);
+            state.CurrentContext = ParseContext.SelectorHeader;
         }
         else if (inputChar == ParserSettings.PlaceholderEndChar)
         {
@@ -309,7 +301,7 @@ public class Parser
             if (HasProcessedTooManyClosingBraces(parsingErrors, state)) return;
 
             // End of a nested placeholder's Format.
-            FinishPlaceholderFormat(ref nestedDepth, state);
+            FinishPlaceholderFormat(state);
         }
         else if (inputChar == _parserSettings.CharLiteralEscapeChar &&
                  (_parserSettings.ConvertCharacterStringLiterals || !Settings.StringFormatCompatibility))
@@ -327,9 +319,9 @@ public class Parser
     /// This method is responsible for parsing selectors, operators, and identifying the start
     /// of a format specifier ':' or the end of the placeholder '}'.
     /// </summary>
-    private void ProcessSelector(char inputChar, ParserState state, ParsingErrors parsingErrors,
-        ref ParseContext currentContext, ref Placeholder? currentPlaceholder, ref int nestedDepth)
+    private void ProcessSelector(char inputChar, ParserState state, ParsingErrors parsingErrors)
     {
+        var currentPlaceholder = state.CurrentPlaceholder;
         if (currentPlaceholder == null)
         {
             throw new InvalidOperationException($"Invalid parser context: {nameof(ProcessSelector)} called with a null {nameof(currentPlaceholder)}.");
@@ -348,31 +340,31 @@ public class Parser
         }
         else if (inputChar == ParserSettings.FormatterNameSeparator)
         {
-            AddLastSelector(ref currentPlaceholder, state, parsingErrors);
+            AddLastSelector(currentPlaceholder, state, parsingErrors);
 
             // Start the format section of the placeholder.
             var newFormat = FormatPool.Instance.Get().Initialize(Settings, currentPlaceholder, state.Index.Current + 1);
             currentPlaceholder.Format = newFormat;
             state.ResultFormat = newFormat;
-            currentPlaceholder = null; // We are now parsing the format, not the selectors.
+            state.CurrentPlaceholder = null; // We are now parsing the format, not the selectors.
             state.Index.NamedFormatterStart = Settings.StringFormatCompatibility ? PositionUndefined : state.Index.LastEnd;
             state.Index.NamedFormatterOptionsStart = PositionUndefined;
             state.Index.NamedFormatterOptionsEnd = PositionUndefined;
 
             // We are now parsing the literal text *inside* the placeholder's format.
-            currentContext = ParseContext.LiteralText;
+            state.CurrentContext = ParseContext.LiteralText;
         }
         else if (inputChar == ParserSettings.PlaceholderEndChar)
         {
-            AddLastSelector(ref currentPlaceholder, state, parsingErrors);
+            AddLastSelector(currentPlaceholder, state, parsingErrors);
 
             // End the placeholder with no format.
-            nestedDepth--;
+            state.NestedDepth--;
             currentPlaceholder.EndIndex = state.Index.SafeAdd(state.Index.Current, 1);
-            currentPlaceholder = null;
+            state.CurrentPlaceholder = null;
 
             // Switch Context
-            currentContext = ParseContext.LiteralText;
+            state.CurrentContext = ParseContext.LiteralText;
         }
         else
         {
@@ -391,10 +383,10 @@ public class Parser
     /// <summary>
     /// Finalizes parsing at the end of the input string.
     /// </summary>
-    private void FinalizeParsing(ParserState state, ParsingErrors parsingErrors, Placeholder? currentPlaceholder)
+    private void FinalizeParsing(ParserState state, ParsingErrors parsingErrors)
     {
         // 1. Is the last item a placeholder that is not finished yet?
-        if (state.ResultFormat.ParentPlaceholder != null || currentPlaceholder != null)
+        if (state.ResultFormat.ParentPlaceholder != null || state.CurrentPlaceholder != null)
         {
             parsingErrors.AddIssue(state.ResultFormat, _parsingErrorText[ParsingError.MissingClosingBrace],
                 state.InputFormat.Length, state.InputFormat.Length);
@@ -483,15 +475,13 @@ public class Parser
     /// <summary>
     /// Creates a new <see cref="Placeholder"/>, adds it to the current format and sets values in <see cref="ParserState.IndexContainer"/>.
     /// </summary>
-    /// <param name="nestedDepth">The counter for nesting levels.</param>
     /// <param name="state"></param>
-    /// <param name="newPlaceholder"></param>
-    /// <returns>The new <see cref="Placeholder"/>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static void CreateNewPlaceholder(ref int nestedDepth, ParserState state, out Placeholder newPlaceholder)
+    private static void CreateNewPlaceholder(ParserState state)
     {
-        nestedDepth++;
-        newPlaceholder = PlaceholderPool.Instance.Get().Initialize(state.ResultFormat, state.Index.Current, nestedDepth);
+        state.NestedDepth++;
+        var newPlaceholder = PlaceholderPool.Instance.Get().Initialize(state.ResultFormat, state.Index.Current, state.NestedDepth);
+        state.CurrentPlaceholder = newPlaceholder;
         state.ResultFormat.Items.Add(newPlaceholder);
         state.Index.Operator = state.Index.SafeAdd(state.Index.Current, 1);
         state.Index.Selector = 0;
@@ -501,15 +491,14 @@ public class Parser
     /// <summary>
     /// Finishes the current placeholder <see cref="Format"/>.
     /// </summary>
-    /// <param name="nestedDepth">The counter for nesting levels.</param>
     /// <param name="state"></param>
     /// <exception cref="ArgumentNullException"></exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static void FinishPlaceholderFormat(ref int nestedDepth, ParserState state)
+    private static void FinishPlaceholderFormat(ParserState state)
     {
         System.Diagnostics.Debug.Assert(state.ResultFormat.ParentPlaceholder is not null);
 
-        nestedDepth--;
+        state.NestedDepth--;
         state.ResultFormat.EndIndex = state.Index.Current;
         state.ResultFormat.ParentPlaceholder!.EndIndex = state.Index.SafeAdd(state.Index.Current, 1);
         state.ResultFormat = state.ResultFormat.ParentPlaceholder.Parent;
@@ -651,7 +640,7 @@ public class Parser
     /// <param name="state"></param>
     /// <param name="parsingErrors"></param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void AddLastSelector(ref Placeholder currentPlaceholder, ParserState state, ParsingErrors parsingErrors)
+    private void AddLastSelector(Placeholder currentPlaceholder, ParserState state, ParsingErrors parsingErrors)
     {
         if (state.Index.Current != state.Index.LastEnd ||
             currentPlaceholder.Selectors.Count > 0 && currentPlaceholder.Selectors[currentPlaceholder.Selectors.Count - 1].Length > 0 &&
