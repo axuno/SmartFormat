@@ -187,7 +187,7 @@ public class TimeFormatterTests
         Assert.That(result, Is.EqualTo("1 day"));
     }
 
-#if NET6_0_OR_GREATER
+#if NET6_0_OR_GREATER && !LIBRARY_NETSTANDARD
     [Test]
     public void TimeOnlyArgument()
     {

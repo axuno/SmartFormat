@@ -49,7 +49,7 @@ public class DefaultFormatterTests
         Assert.That(result, Is.EqualTo("Aha, a value"));
     }
 
-    #region * IFormattable Test *
+    #region *** IFormattable Test ***
 
     public class FmtDemo : IFormattable
     {
@@ -69,9 +69,9 @@ public class DefaultFormatterTests
 
     #endregion
 
-    #region * ISpanFormattable Test *
+    #region *** ISpanFormattable Test ***
 
-#if NET6_0_OR_GREATER
+#if NET6_0_OR_GREATER && !LIBRARY_NETSTANDARD
     [Test]
     public void ISpanFormattable_Exceeding_Stackalloc_Buffer()
     {

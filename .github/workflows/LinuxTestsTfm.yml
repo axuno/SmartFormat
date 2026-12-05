@@ -1,0 +1,46 @@
+name: Unit Tests
+on:
+  push:
+    branches: [ main, 'version/**', 'pr/**', 'pr-**' ]
+    paths-ignore:
+      - '**/*.md'
+  pull_request:
+    branches: [ main, 'version/**', 'pr/**', 'pr-**' ]
+    types: [opened, synchronize, reopened]
+    paths-ignore:
+      - '**/*.md'
+
+jobs:
+  test-tfm:
+    name: Test ${{ matrix.library-tfm }} (Ubuntu under net10.0)
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        library-tfm:
+          - netstandard2.0
+          - netstandard2.1
+          - net6.0
+          - net8.0
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build libraries (${{ matrix.library-tfm }})
+        run: |
+          dotnet sln ./src/SmartFormat.slnx remove ./src/Demo/Demo.csproj
+          dotnet sln ./src/SmartFormat.slnx remove ./src/SmartFormat.Tests/SmartFormat.Tests.csproj
+          dotnet restore ./src/SmartFormat.slnx --verbosity minimal
+          dotnet build ./src/SmartFormat.slnx --configuration Release --framework ${{ matrix.library-tfm }} --no-restore --verbosity quiet
+
+      - name: Run unit tests (net10.0 against ${{ matrix.library-tfm }})
+        run: |
+          dotnet restore ./src/SmartFormat.Tests/SmartFormat.Tests.csproj -p:LibraryTfm=${{ matrix.library-tfm }} --verbosity minimal
+          dotnet build ./src/SmartFormat.Tests/SmartFormat.Tests.csproj --framework net10.0 --configuration Release -p:LibraryTfm=${{ matrix.library-tfm }} --no-restore --verbosity quiet
+          dotnet test ./src/SmartFormat.Tests/SmartFormat.Tests.csproj --framework net10.0 --configuration Release -p:LibraryTfm=${{ matrix.library-tfm }} --no-build --verbosity normal
+          

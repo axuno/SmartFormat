@@ -23,7 +23,7 @@ public class Person
 
     private static int GetRandomNumber(int min, int max)
     {
-#if NET6_0_OR_GREATER
+#if NET6_0_OR_GREATER && !LIBRARY_NETSTANDARD
         return RandomNumberGenerator.GetInt32(min, max);
 #else
         var randomNumber = new byte[4];

@@ -60,7 +60,7 @@ public class ZCharArrayTests
         Assert.That(() => buffer.Dispose(), Throws.Nothing);
     }
 
-#if NET6_0_OR_GREATER
+#if NET6_0_OR_GREATER && !LIBRARY_NETSTANDARD
     [Test]
     public void Buffer_Write_ISpanFormattable()
     {
