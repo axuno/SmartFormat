@@ -45,5 +45,5 @@ internal sealed class StringBuilderPool : SpecializedPoolAbstract<StringBuilder>
     /// <summary>
     /// Gets the existing instance of the pool or lazy-creates a new one, which is then added to the registry.
     /// </summary>
-    public static StringBuilderPool Instance => PoolRegistry.GetOrAdd(Lazy.Value);
+    public static StringBuilderPool Instance => Lazy.IsValueCreated ? Lazy.Value : PoolRegistry.GetOrAdd(Lazy.Value);
 }

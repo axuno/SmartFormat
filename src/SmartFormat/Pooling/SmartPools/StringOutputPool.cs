@@ -35,5 +35,5 @@ internal sealed class StringOutputPool : SmartPoolAbstract<StringOutput>
     /// <summary>
     /// Gets the existing instance of the pool or lazy-creates a new one, which is then added to the registry.
     /// </summary>
-    public static StringOutputPool Instance => PoolRegistry.GetOrAdd(Lazy.Value);
+    public static StringOutputPool Instance => Lazy.IsValueCreated ? Lazy.Value : PoolRegistry.GetOrAdd(Lazy.Value);
 }

@@ -42,5 +42,5 @@ internal sealed class ParsingErrorsPool : SmartPoolAbstract<ParsingErrors>
     /// <summary>
     /// Gets the existing instance of the pool or lazy-creates a new one, which is then added to the registry.
     /// </summary>
-    public static ParsingErrorsPool Instance => PoolRegistry.GetOrAdd(Lazy.Value);
+    public static ParsingErrorsPool Instance => Lazy.IsValueCreated ? Lazy.Value : PoolRegistry.GetOrAdd(Lazy.Value);
 }

@@ -420,29 +420,28 @@ public class SmartFormatter
     public void FormatInto(IOutput output, IFormatProvider? provider, Format formatParsed, IList<object?> args)
     {
         Registry.ThrowIfNoExtensions();
-        ExecuteFormattingAction(this, provider, formatParsed, args, output, Evaluator.WriteFormat);
+        ExecuteFormattingAction(this, provider, formatParsed, args, output);
     }
 
     /// <summary>
     /// Creates a new instance of <see cref="FormattingInfo"/>
-    /// and performs the <see paramref="doWork"/> action
+    /// and formats the <paramref name="formatParsed"/> items into the <paramref name="output"/>
     /// using the <see cref="FormattingInfo"/>.
     /// </summary>
     /// <param name="formatter"></param>
     /// <param name="provider">The <see cref="IFormatProvider"/>, or null for using the default.</param>
     /// <param name="formatParsed"></param>
     /// <param name="args">
-    /// The data argument. When it is a an <see cref="IList{T}"/>, the first element will be used for <paramref name="doWork"/>.
+    /// The data argument. When it is a an <see cref="IList{T}"/>, the first element will be used for formatting.
     /// The list goes to <see cref="FormatDetails.OriginalArgs"/>.
     /// </param>
     /// <param name="output">The <see cref="IOutput"/> to use, or null using the default.</param>
-    /// <param name="doWork">The <see cref="Action{T}"/>to invoke.</param>
     /// <remarks>
     /// The method uses object pooling to reduce GC pressure,
     /// and assures that objects are returned to the pool after
-    /// <see paramref="doWork"/> is done (or an exception is thrown).
+    /// the formatting is done (or an exception is thrown).
     /// </remarks>
-    private static void ExecuteFormattingAction(SmartFormatter formatter, IFormatProvider? provider, Format formatParsed, IList<object?> args, IOutput output, Action<FormattingInfo> doWork)
+    private static void ExecuteFormattingAction(SmartFormatter formatter, IFormatProvider? provider, Format formatParsed, IList<object?> args, IOutput output)
     {
         // The first item is the default and will be used for the action,
         // but all args go to FormatDetails.OriginalArgs
@@ -454,6 +453,6 @@ public class SmartFormatter
         using var fio = FormattingInfoPool.Instance.Pool.Get(out var formattingInfo);
         formattingInfo.Initialize(formatDetails, formatParsed, current);
 
-        doWork(formattingInfo);
+        formatter.Evaluator.WriteFormat(formattingInfo);
     }
 }
