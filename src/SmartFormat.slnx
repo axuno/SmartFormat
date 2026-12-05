@@ -3,6 +3,7 @@
     <Platform Name="Any CPU" />
     <Platform Name="x86" />
   </Configurations>
+  <Project Path="Benchmarks/Benchmarks.csproj" />
   <Project Path="Demo/Demo.csproj" />
   <Project Path="SmartFormat.Extensions.Newtonsoft.Json/SmartFormat.Extensions.Newtonsoft.Json.csproj" />
   <Project Path="SmartFormat.Extensions.System.Text.Json/SmartFormat.Extensions.System.Text.Json.csproj" />

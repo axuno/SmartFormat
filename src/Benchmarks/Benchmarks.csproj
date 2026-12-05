@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <Description>BenchmarkDotNet performance tests for SmartFormat</Description>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net10.0</TargetFramework>
+        <AssemblyName>Benchmarks</AssemblyName>
+        <RootNamespace>SmartFormat.Benchmarks</RootNamespace>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <NoWarn>$(NoWarn);CA1822</NoWarn>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
+    </ItemGroup>
+
+    <Choose>
+        <!-- Default: benchmark the current source code -->
+        <When Condition="'$(SmartFormatBaseline)' == ''">
+            <ItemGroup>
+                <ProjectReference Include="..\SmartFormat\SmartFormat.csproj" />
+            </ItemGroup>
+        </When>
+        <!-- Baseline job: benchmark a released NuGet version (set by BenchmarkDotNet via /p:SmartFormatBaseline=x.y.z) -->
+        <Otherwise>
+            <ItemGroup>
+                <PackageReference Include="SmartFormat" Version="[$(SmartFormatBaseline)]" />
+            </ItemGroup>
+        </Otherwise>
+    </Choose>
+
+</Project>
