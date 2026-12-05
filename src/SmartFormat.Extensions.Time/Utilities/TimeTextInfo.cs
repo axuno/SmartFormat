@@ -87,7 +87,7 @@ public class TimeTextInfo
     {
         // Get the plural index from the plural rule,
         // unless there's only 1 unit in the first place:
-        var pluralIndex = units.Length == 1 ? 0 : pluralRule(value, units.Length);
+        var pluralIndex = units.Length == 1 ? 0 : pluralRule(Math.Abs((decimal)value), units.Length);
         return string.Format(units[pluralIndex], value);
     }
 
