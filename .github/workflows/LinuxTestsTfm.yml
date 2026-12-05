@@ -34,6 +34,7 @@ jobs:
       - name: Build libraries (${{ matrix.library-tfm }})
         run: |
           dotnet sln ./src/SmartFormat.slnx remove ./src/Demo/Demo.csproj
+          dotnet sln ./src/SmartFormat.slnx remove ./src/Benchmarks/Benchmarks.csproj
           dotnet sln ./src/SmartFormat.slnx remove ./src/SmartFormat.Tests/SmartFormat.Tests.csproj
           dotnet restore ./src/SmartFormat.slnx --verbosity minimal
           dotnet build ./src/SmartFormat.slnx --configuration Release --framework ${{ matrix.library-tfm }} --no-restore --verbosity quiet

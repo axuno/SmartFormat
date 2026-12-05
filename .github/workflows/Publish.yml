@@ -55,7 +55,9 @@ jobs:
         ref: ${{ steps.resolve.outputs.TAG_NAME }}
 
     - name: Remove Demo
-      run: dotnet sln ./src/SmartFormat.slnx remove ./src/Demo/Demo.csproj
+      run: |
+        dotnet sln ./src/SmartFormat.slnx remove ./src/Demo/Demo.csproj
+        dotnet sln ./src/SmartFormat.slnx remove ./src/Benchmarks/Benchmarks.csproj
 
     - name: Restore dependencies
       run: dotnet restore ./src/SmartFormat.slnx
@@ -67,7 +69,7 @@ jobs:
       run: dotnet test ./src/SmartFormat.slnx --no-build --configuration Release --verbosity quiet
 
   publish:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     needs: tests
 
     steps:

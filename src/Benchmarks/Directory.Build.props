@@ -1,0 +1,14 @@
+<Project>
+
+	<!-- Also applies to the projects BenchmarkDotNet auto-generates below bin/ -->
+	<Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+	<PropertyGroup>
+		<!-- Clear library multi-targeting, so that auto-generated projects stay single-targeted -->
+		<TargetFrameworks></TargetFrameworks>
+		<SignAssembly>false</SignAssembly>
+		<GenerateDocumentationFile>false</GenerateDocumentationFile>
+		<IsPackable>false</IsPackable>
+	</PropertyGroup>
+
+</Project>
