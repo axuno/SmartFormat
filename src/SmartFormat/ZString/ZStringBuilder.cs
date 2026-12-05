@@ -16,8 +16,8 @@ namespace SmartFormat.ZString;
 /// so that we don't have to reference <see cref="Cysharp.Text"/> classes directly.
 /// </summary>
 /// <remarks>
-/// We cannot add/get <see cref="ZStringBuilder"/> into/from a list or stack,
-/// because it contains a value type <see langword="struct"/> <see cref="Utf16ValueStringBuilder"/>.
+/// Pooling a <see cref="ZStringBuilder"/> would keep its rented char buffer alive between uses.
+/// The buffer comes from <c>ArrayPool</c> and is only returned by <c>Dispose</c>.
 /// </remarks>
 [ExcludeFromCodeCoverage]
 public class ZStringBuilder : IDisposable

@@ -99,12 +99,15 @@ public class FormattingInfo : IFormattingInfo, ISelectorInfo, IFormattingExtensi
         CurrentValue = null;
 
         // Children can safely be returned
-        foreach (var c in Children)
+        if (_children is not null)
         {
-            FormattingInfoPool.Instance.Return(c);
-        }
+            foreach (var c in _children)
+            {
+                FormattingInfoPool.Instance.Return(c);
+            }
 
-        Children.Clear();
+            _children.Clear();
+        }
     }
 
     /// <summary>
@@ -149,10 +152,12 @@ public class FormattingInfo : IFormattingInfo, ISelectorInfo, IFormattingExtensi
     /// </summary>
     public Format? Format { get; private set; }
 
+    private List<FormattingInfo>? _children;
+
     /// <summary>
     /// Gets the list of child <see cref="FormattingInfo"/>s created by this instance.
     /// </summary>
-    internal List<FormattingInfo> Children { get; } = new();
+    internal List<FormattingInfo> Children => _children ??= new();
 
     /// <summary>
     /// Writes the <see cref="string"/> parameter to the <see cref="Output.IOutput"/>

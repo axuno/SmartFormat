@@ -17,15 +17,15 @@ namespace SmartFormat.Core.Output;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Note: <see cref="ZStringOutput"/> cannot be used for object pooling,
-/// because it contains a <see langword="struct"/> and a stack only returns a copy of the <see langword="struct"/>.
+/// Note: Pooling <see cref="ZStringOutput"/> would keep its <see cref="ZStringBuilder"/> and the rented char buffer
+/// alive between calls. The buffer is only returned to the shared ArrayPool by <c>Dispose</c>.
 /// </para>
 /// <see cref="StringBuilder"/>, <see cref="ZStringBuilder"/>,
 /// <see cref="UnicodeEncoding"/> and <see langword="string"/> objects also use <b>UTF-16</b> encoding to store characters.
 /// </remarks>
 public class ZStringOutput : IOutput, IDisposable
 {
-    // Adding an ObjectPool for ZStringOutput has no benefit.
+    // Not pooled: there is no measurable speed gain, and a pooled instance would keep its char buffer alive between calls.
 
     /// <summary>
     /// Returns the <see cref="ZStringBuilder"/> used for output.
