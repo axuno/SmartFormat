@@ -83,12 +83,12 @@ csharp_prefer_braces = false:suggestion
 
 #Style - expression bodied member options
 
-#prefer block bodies for accessors
-csharp_style_expression_bodied_accessors = false:suggestion
+#allow expression bodies for accessors
+csharp_style_expression_bodied_accessors = true:silent
 #prefer block bodies for constructors
 csharp_style_expression_bodied_constructors = false:suggestion
-#prefer block bodies for methods
-csharp_style_expression_bodied_methods = false:suggestion
+#allow expression bodies for methods
+csharp_style_expression_bodied_methods = true:silent
 #prefer expression-bodied members for properties when they will be a single line
 csharp_style_expression_bodied_properties = when_on_single_line:suggestion
 
