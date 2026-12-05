@@ -146,7 +146,7 @@ public class PluralLocalizationFormatter : IFormatter
         var pluralRule = GetPluralRule(formattingInfo);
 
         var pluralCount = pluralWords.Count;
-        var pluralIndex = pluralRule(value, pluralCount);
+        var pluralIndex = pluralRule(Math.Abs(value), pluralCount);
 
         if (pluralIndex < 0 || pluralWords.Count <= pluralIndex)
             throw new FormattingException(format, $"Invalid number of plural parameters in {nameof(PluralLocalizationFormatter)}",
