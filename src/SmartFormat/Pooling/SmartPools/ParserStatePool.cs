@@ -35,5 +35,5 @@ internal sealed class ParserStatePool : SmartPoolAbstract<ParserState>
     /// <summary>
     /// Gets the existing instance of the pool or lazy-creates a new one, which is then added to the registry.
     /// </summary>
-    public static ParserStatePool Instance => PoolRegistry.GetOrAdd(Lazy.Value);
+    public static ParserStatePool Instance => Lazy.IsValueCreated ? Lazy.Value : PoolRegistry.GetOrAdd(Lazy.Value);
 }

@@ -420,7 +420,7 @@ public class SmartFormatter
     public void FormatInto(IOutput output, IFormatProvider? provider, Format formatParsed, IList<object?> args)
     {
         Registry.ThrowIfNoExtensions();
-        ExecuteFormattingAction(this, provider, formatParsed, args, output, Evaluator.WriteFormat);
+        ExecuteFormattingAction(this, provider, formatParsed, args, output);
     }
 
     /// <summary>
@@ -436,13 +436,12 @@ public class SmartFormatter
     /// The list goes to <see cref="FormatDetails.OriginalArgs"/>.
     /// </param>
     /// <param name="output">The <see cref="IOutput"/> to use, or null using the default.</param>
-    /// <param name="doWork">The <see cref="Action{T}"/>to invoke.</param>
     /// <remarks>
     /// The method uses object pooling to reduce GC pressure,
     /// and assures that objects are returned to the pool after
     /// <see paramref="doWork"/> is done (or an exception is thrown).
     /// </remarks>
-    private static void ExecuteFormattingAction(SmartFormatter formatter, IFormatProvider? provider, Format formatParsed, IList<object?> args, IOutput output, Action<FormattingInfo> doWork)
+    private static void ExecuteFormattingAction(SmartFormatter formatter, IFormatProvider? provider, Format formatParsed, IList<object?> args, IOutput output)
     {
         // The first item is the default and will be used for the action,
         // but all args go to FormatDetails.OriginalArgs
@@ -454,6 +453,6 @@ public class SmartFormatter
         using var fio = FormattingInfoPool.Instance.Pool.Get(out var formattingInfo);
         formattingInfo.Initialize(formatDetails, formatParsed, current);
 
-        doWork(formattingInfo);
+        formatter.Evaluator.WriteFormat(formattingInfo);
     }
 }

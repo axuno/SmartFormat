@@ -33,5 +33,5 @@ internal sealed class ListPool<T> : CollectionPool<List<T>, T>
     /// <summary>
     /// Gets the existing instance of the pool or lazy-creates a new one, which is then added to the registry.
     /// </summary>
-    public static new ListPool<T> Instance => PoolRegistry.GetOrAdd(Lazy.Value);
+    public static new ListPool<T> Instance => Lazy.IsValueCreated ? Lazy.Value : PoolRegistry.GetOrAdd(Lazy.Value);
 }

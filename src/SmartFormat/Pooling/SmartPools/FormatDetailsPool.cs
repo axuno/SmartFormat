@@ -43,5 +43,5 @@ internal sealed class FormatDetailsPool : SmartPoolAbstract<FormatDetails>
     /// <summary>
     /// Gets the existing instance of the pool or lazy-creates a new one, which is then added to the registry.
     /// </summary>
-    public static FormatDetailsPool Instance => PoolRegistry.GetOrAdd(Lazy.Value);
+    public static FormatDetailsPool Instance => Lazy.IsValueCreated ? Lazy.Value : PoolRegistry.GetOrAdd(Lazy.Value);
 }

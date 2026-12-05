@@ -42,5 +42,5 @@ internal sealed class PlaceholderPool : SmartPoolAbstract<Placeholder>
     /// <summary>
     /// Gets the existing instance of the pool or lazy-creates a new one, which is then added to the registry.
     /// </summary>
-    public static PlaceholderPool Instance => PoolRegistry.GetOrAdd(Lazy.Value);
+    public static PlaceholderPool Instance => Lazy.IsValueCreated ? Lazy.Value : PoolRegistry.GetOrAdd(Lazy.Value);
 }

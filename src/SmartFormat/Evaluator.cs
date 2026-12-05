@@ -52,7 +52,7 @@ internal partial class Evaluator
 
                 // Note: Literals must also respect FormattingInfo.Alignment,
                 // so we must use FormattingInfo.Write here as well.
-                formattingInfo.Write(literalItem.ToString().AsSpan());
+                formattingInfo.Write(literalItem.AsSpan());
                 continue;
             }
 
