@@ -429,18 +429,20 @@ internal static class CldrPluralRuleGenerator
 
                 #endregion                      
 
+                private static readonly CldrPluralRule FallbackRule = new(new[] { PluralCategory.Other }, Singular);
+
                 public static Dictionary<string, CldrPluralRule> IsoCodeToRule { get; private set; } = new(DefaultLangToRule);
 
                 public static void RestoreDefault() => IsoCodeToRule = new Dictionary<string, CldrPluralRule>(DefaultLangToRule);
 
                 internal delegate PluralCategory PluralRuleDelegate(decimal value);
-                      
+
                 public static CldrPluralRule GetPluralRule(string? twoLetterIsoCode)
                 {
                     if (twoLetterIsoCode != null && IsoCodeToRule.TryGetValue(twoLetterIsoCode, out var rule))
                         return rule;
-                      
-                    return IsoCodeToRule["und"];
+
+                    return IsoCodeToRule.TryGetValue("und", out rule) ? rule : FallbackRule;
                 }
             }
             """);

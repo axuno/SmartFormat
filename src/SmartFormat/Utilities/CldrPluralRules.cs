@@ -4,8 +4,8 @@
 //     Runtime Version: 4.0.30319.42000
 //
 //     Unicode Version: 16.0.0
-//     CLDR Version: 48
-//     Generation date: 2026-03-20 14:52:15 UTC
+//     CLDR Version: 49
+//     Generation date: 2026-12-06 13:09:24 UTC
 //
 //     Changes to this file may cause incorrect behavior 
 //     and will be lost if the code is regenerated.
@@ -149,7 +149,7 @@ internal static class CldrPluralRules
         return PluralCategory.Other;
     }
 
-    // Rule for: ca, it, lld, pt-PT, scn, ...
+    // Rule for: ca, gl, it, lld, pt-PT, ...
     private static PluralCategory Rule10(decimal value)
     {
         var (n, i, v, w, f, t, e) = GetOperands(value);
@@ -223,11 +223,11 @@ internal static class CldrPluralRules
         return PluralCategory.Other;
     }
 
-    // Rule for: fr
+    // Rule for: fr, pt
     private static PluralCategory Rule18(decimal value)
     {
         var (n, i, v, w, f, t, e) = GetOperands(value);
-        if ((i == 0 || i == 1)) return PluralCategory.One;
+        if (IsInRange(i, 0, 1)) return PluralCategory.One;
         if (((e  ==  0 && i != 0 && i % 1000000  ==  0 && v  ==  0) || !IsInRange(e, 0, 5))) return PluralCategory.Many;
         return PluralCategory.Other;
     }
@@ -368,17 +368,8 @@ internal static class CldrPluralRules
         return PluralCategory.Other;
     }
 
-    // Rule for: pt
-    private static PluralCategory Rule33(decimal value)
-    {
-        var (n, i, v, w, f, t, e) = GetOperands(value);
-        if (IsInRange(i, 0, 1)) return PluralCategory.One;
-        if (((e  ==  0 && i != 0 && i % 1000000  ==  0 && v  ==  0) || !IsInRange(e, 0, 5))) return PluralCategory.Many;
-        return PluralCategory.Other;
-    }
-
     // Rule for: ru, uk
-    private static PluralCategory Rule34(decimal value)
+    private static PluralCategory Rule33(decimal value)
     {
         var (n, i, v, w, f, t, e) = GetOperands(value);
         if ((v  ==  0 && i % 10  ==  1 && i % 100 != 11)) return PluralCategory.One;
@@ -388,7 +379,7 @@ internal static class CldrPluralRules
     }
 
     // Rule for: sgs
-    private static PluralCategory Rule35(decimal value)
+    private static PluralCategory Rule34(decimal value)
     {
         var (n, i, v, w, f, t, e) = GetOperands(value);
         if ((n % 10  ==  1 && n % 100 != 11)) return PluralCategory.One;
@@ -399,7 +390,7 @@ internal static class CldrPluralRules
     }
 
     // Rule for: shi
-    private static PluralCategory Rule36(decimal value)
+    private static PluralCategory Rule35(decimal value)
     {
         var (n, i, v, w, f, t, e) = GetOperands(value);
         if ((i  ==  0 || n  ==  1)) return PluralCategory.One;
@@ -408,7 +399,7 @@ internal static class CldrPluralRules
     }
 
     // Rule for: si
-    private static PluralCategory Rule37(decimal value)
+    private static PluralCategory Rule36(decimal value)
     {
         var (n, i, v, w, f, t, e) = GetOperands(value);
         if (((n == 0m || n == 1m) || (i  ==  0 && f  ==  1))) return PluralCategory.One;
@@ -416,7 +407,7 @@ internal static class CldrPluralRules
     }
 
     // Rule for: sl
-    private static PluralCategory Rule38(decimal value)
+    private static PluralCategory Rule37(decimal value)
     {
         var (n, i, v, w, f, t, e) = GetOperands(value);
         if ((v  ==  0 && i % 100  ==  1)) return PluralCategory.One;
@@ -426,7 +417,7 @@ internal static class CldrPluralRules
     }
 
     // Rule for: tzm
-    private static PluralCategory Rule39(decimal value)
+    private static PluralCategory Rule38(decimal value)
     {
         var (n, i, v, w, f, t, e) = GetOperands(value);
         if ((IsInRange(n, 0m, 1m) || IsInRange(n, 11m, 99m))) return PluralCategory.One;
@@ -493,7 +484,7 @@ internal static class CldrPluralRules
         { "fy", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Other }, Rule5) },
         { "ga", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Two, PluralCategory.Few, PluralCategory.Many, PluralCategory.Other }, Rule19) },
         { "gd", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Two, PluralCategory.Few, PluralCategory.Other }, Rule20) },
-        { "gl", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Other }, Rule5) },
+        { "gl", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Many, PluralCategory.Other }, Rule10) },
         { "gsw", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Other }, Rule1) },
         { "gu", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Other }, Rule3) },
         { "guw", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Other }, Rule2) },
@@ -587,12 +578,12 @@ internal static class CldrPluralRules
         { "pl", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Few, PluralCategory.Many, PluralCategory.Other }, Rule32) },
         { "prg", new CldrPluralRule(new[] { PluralCategory.Zero, PluralCategory.One, PluralCategory.Other }, Rule28) },
         { "ps", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Other }, Rule1) },
-        { "pt", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Many, PluralCategory.Other }, Rule33) },
+        { "pt", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Many, PluralCategory.Other }, Rule18) },
         { "pt-PT", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Many, PluralCategory.Other }, Rule10) },
         { "rm", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Other }, Rule1) },
         { "ro", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Few, PluralCategory.Other }, Rule30) },
         { "rof", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Other }, Rule1) },
-        { "ru", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Few, PluralCategory.Many, PluralCategory.Other }, Rule34) },
+        { "ru", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Few, PluralCategory.Many, PluralCategory.Other }, Rule33) },
         { "rwk", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Other }, Rule1) },
         { "sah", new CldrPluralRule(new[] { PluralCategory.Other }, Singular) },
         { "saq", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Other }, Rule1) },
@@ -605,12 +596,12 @@ internal static class CldrPluralRules
         { "seh", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Other }, Rule1) },
         { "ses", new CldrPluralRule(new[] { PluralCategory.Other }, Singular) },
         { "sg", new CldrPluralRule(new[] { PluralCategory.Other }, Singular) },
-        { "sgs", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Two, PluralCategory.Few, PluralCategory.Many, PluralCategory.Other }, Rule35) },
+        { "sgs", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Two, PluralCategory.Few, PluralCategory.Many, PluralCategory.Other }, Rule34) },
         { "sh", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Few, PluralCategory.Other }, Rule9) },
-        { "shi", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Few, PluralCategory.Other }, Rule36) },
-        { "si", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Other }, Rule37) },
+        { "shi", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Few, PluralCategory.Other }, Rule35) },
+        { "si", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Other }, Rule36) },
         { "sk", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Few, PluralCategory.Many, PluralCategory.Other }, Rule12) },
-        { "sl", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Two, PluralCategory.Few, PluralCategory.Other }, Rule38) },
+        { "sl", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Two, PluralCategory.Few, PluralCategory.Other }, Rule37) },
         { "sma", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Two, PluralCategory.Other }, Rule24) },
         { "smi", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Two, PluralCategory.Other }, Rule24) },
         { "smj", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Two, PluralCategory.Other }, Rule24) },
@@ -630,6 +621,7 @@ internal static class CldrPluralRules
         { "ta", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Other }, Rule1) },
         { "te", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Other }, Rule1) },
         { "teo", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Other }, Rule1) },
+        { "tg", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Other }, Rule3) },
         { "th", new CldrPluralRule(new[] { PluralCategory.Other }, Singular) },
         { "ti", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Other }, Rule2) },
         { "tig", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Other }, Rule1) },
@@ -640,15 +632,15 @@ internal static class CldrPluralRules
         { "tpi", new CldrPluralRule(new[] { PluralCategory.Other }, Singular) },
         { "tr", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Other }, Rule1) },
         { "ts", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Other }, Rule1) },
-        { "tzm", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Other }, Rule39) },
+        { "tzm", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Other }, Rule38) },
         { "ug", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Other }, Rule1) },
-        { "uk", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Few, PluralCategory.Many, PluralCategory.Other }, Rule34) },
+        { "uk", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Few, PluralCategory.Many, PluralCategory.Other }, Rule33) },
         { "und", new CldrPluralRule(new[] { PluralCategory.Other }, Singular) },
         { "ur", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Other }, Rule5) },
         { "uz", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Other }, Rule1) },
         { "ve", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Other }, Rule1) },
         { "vec", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Many, PluralCategory.Other }, Rule10) },
-        { "vi", new CldrPluralRule(new[] { PluralCategory.Other }, Singular) },
+        { "vi", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Other }, Rule3) },
         { "vo", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Other }, Rule1) },
         { "vun", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Other }, Rule1) },
         { "wa", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Other }, Rule2) },
@@ -663,18 +655,20 @@ internal static class CldrPluralRules
         { "zu", new CldrPluralRule(new[] { PluralCategory.One, PluralCategory.Other }, Rule3) },
     };
 
+    private static readonly CldrPluralRule FallbackRule = new(new[] { PluralCategory.Other }, Singular);
+
     public static Dictionary<string, CldrPluralRule> IsoCodeToRule { get; private set; } = new(DefaultLangToRule);
 
     public static void RestoreDefault() => IsoCodeToRule = new Dictionary<string, CldrPluralRule>(DefaultLangToRule);
 
     internal delegate PluralCategory PluralRuleDelegate(decimal value);
-        
+
     public static CldrPluralRule GetPluralRule(string? twoLetterIsoCode)
     {
         if (twoLetterIsoCode != null && IsoCodeToRule.TryGetValue(twoLetterIsoCode, out var rule))
             return rule;
-        
-        return IsoCodeToRule["und"];
+
+        return IsoCodeToRule.TryGetValue("und", out rule) ? rule : FallbackRule;
     }
 
     #region CLDR Helper methods
