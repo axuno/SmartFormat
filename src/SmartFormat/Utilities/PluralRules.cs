@@ -77,7 +77,6 @@ public static class PluralRules
             { "ha", DualOneOther }, // Hausa
             { "haw", DualOneOther }, // Hawaiian
             { "he", DualOneOther }, // Hebrew
-            { "is", DualOneOther }, // Icelandic
             { "it", DualOneOther }, // Italian
             { "kk", DualOneOther }, // Kazakh
             { "kl", DualOneOther }, // Kalaallisut
@@ -167,6 +166,8 @@ public static class PluralRules
             { "cy", Welsh },
             // Manx
             { "gv", Manx },
+            // Icelandic
+            { "is", Icelandic },
             // Langi
             { "lag", Langi },
             // Lithuanian
@@ -300,6 +301,11 @@ public static class PluralRules
         };
     private static PluralRuleDelegate Manx => (value, pluralWordsCount) =>
         (value % 10).BetweenWithoutFraction(1, 2) || value % 20 == 0
+            ? 0
+            : // one
+            1;
+    private static PluralRuleDelegate Icelandic => (value, pluralWordsCount) =>
+        value % 10 == 1 && value % 100 != 11
             ? 0
             : // one
             1;
