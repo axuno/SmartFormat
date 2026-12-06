@@ -125,6 +125,21 @@ internal class CldrPluralRulesTests
     }
 
     [Test]
+    public void MissingUndRule_ShouldFallBack_ToSingularRule()
+    {
+        try
+        {
+            CldrPluralRules.IsoCodeToRule.Remove("und");
+            var rule = CldrPluralRules.GetPluralRule("unknown");
+            Assert.That(rule.GetCategory(5), Is.EqualTo(PluralCategory.Other));
+        }
+        finally
+        {
+            CldrPluralRules.RestoreDefault();
+        }
+    }
+
+    [Test]
     public void RestoreDefault_ShouldClear_CustomRules()
     {
         var defaultSize = CldrPluralRules.IsoCodeToRule.Count;
