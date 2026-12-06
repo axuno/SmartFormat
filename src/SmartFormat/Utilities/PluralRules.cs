@@ -4,7 +4,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Text.RegularExpressions;
 
 namespace SmartFormat.Utilities;
 #pragma warning disable S3776 // disable sonar cognitive complexity warnings
@@ -220,7 +219,7 @@ public static class PluralRules
                 1 => 1,
                 _ => 2
             },
-            4 => value == 0 ? 1 : value == 1 ? 2 : 3,
+            4 => value < 0 ? 0 : value == 0 ? 1 : value == 1 ? 2 : 3,
             _ => -1
         };
     }; // Dual: one (n == 1), other
@@ -230,7 +229,7 @@ public static class PluralRules
 
     private static PluralRuleDelegate DualFromZeroToTwo => (value, pluralWordsCount) =>
     {
-        if (pluralWordsCount == 2) return value < 2 ? 0 : 1;
+        if (pluralWordsCount == 2) return value is >= 0 and < 2 ? 0 : 1;
 
         if (pluralWordsCount == 3) return GetWordsCount3Value(value);
         
@@ -253,6 +252,7 @@ public static class PluralRules
     {
         return n switch
         {
+            < 0 => 0,
             0 => 1,
             > 0 and < 2 => 2,
             _ => 3
@@ -342,7 +342,7 @@ public static class PluralRules
         value == 0 || (value % 100).BetweenWithoutFraction(1, 19) ? 1 : // few
         2;
     private static PluralRuleDelegate Tachelhit => (value, pluralWordsCount) =>
-        value <= 1 ? 0 : // one
+        value >= 0 && value <= 1 ? 0 : // one
         value.BetweenWithoutFraction(2, 10) ? 1 : // few
         2;
     private static PluralRuleDelegate Slovak => (value, pluralWordsCount) =>
@@ -364,7 +364,7 @@ public static class PluralRules
     /// This delegate determines which singular or plural word should be chosen for the given quantity.
     /// This allows each language to define its own behavior for singular or plural words.
     /// </summary>
-    /// <param name="value">The absolute value that is being referenced by the singular or plural words. Callers pass <c>Math.Abs(number)</c>.</param>
+    /// <param name="value">The value that is being referenced by the singular or plural words</param>
     /// <param name="pluralWordsCount">The number of plural words</param>
     /// <returns>Returns the index of the parameter to be used for pluralization.</returns>
     public delegate int PluralRuleDelegate(decimal value, int pluralWordsCount);

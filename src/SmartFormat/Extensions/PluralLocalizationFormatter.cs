@@ -63,6 +63,19 @@ public class PluralLocalizationFormatter : IFormatter
     public string DefaultTwoLetterISOLanguageName { get; set; } = "en";
 
     /// <summary>
+    /// CLDR Plural Rules say that the plural rules for a language are determined using the absolute value.
+    /// This is the default behavior of this formatter.
+    /// <para/>
+    /// Setting this property to <see langword="false"/> will use the actual value instead of the absolute value.
+    /// This is considered as a bug and is therefore deprecated.
+    /// </summary>
+    /// <remarks>
+    /// Not recommended. Kept for compatibility.
+    /// Will be removed in a future version.
+    /// </remarks>
+    public bool EvaluatePluralRuleWithAbsoluteValues { get; set; } = true;
+
+    /// <summary>
     /// Obsolete. <see cref="IFormatter"/>s only have one unique name.
     /// </summary>
     [Obsolete("Use property \"Name\" instead", true)]
@@ -146,7 +159,7 @@ public class PluralLocalizationFormatter : IFormatter
         var pluralRule = GetPluralRule(formattingInfo);
 
         var pluralCount = pluralWords.Count;
-        var pluralIndex = pluralRule(Math.Abs(value), pluralCount);
+        var pluralIndex = pluralRule(EvaluatePluralRuleWithAbsoluteValues ? Math.Abs(value) : value, pluralCount);
 
         if (pluralIndex < 0 || pluralWords.Count <= pluralIndex)
             throw new FormattingException(format, $"Invalid number of plural parameters in {nameof(PluralLocalizationFormatter)}",

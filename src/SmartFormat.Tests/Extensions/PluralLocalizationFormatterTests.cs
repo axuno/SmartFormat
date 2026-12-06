@@ -110,6 +110,23 @@ public class PluralLocalizationFormatterTests
     }
 
     [Test]
+    public void Test_EvaluatePluralRuleBuggyVsCorrect()
+    {
+        var smart = Smart.CreateDefaultSmartFormat();
+        smart.GetFormatterExtension<PluralLocalizationFormatter>()!.EvaluatePluralRuleWithAbsoluteValues = false;
+        var legacyResult = smart.Format(new CultureInfo("en-US"), "There {0:plural:is|are} {0} {0:plural:item|items} remaining", -1);
+
+        smart.GetFormatterExtension<PluralLocalizationFormatter>()!.EvaluatePluralRuleWithAbsoluteValues = true; // default behavior
+        var defaultResult = smart.Format(new CultureInfo("en-US"), "There {0:plural:is|are} {0} {0:plural:item|items} remaining", -1);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(legacyResult, Is.EqualTo("There are -1 items remaining"));
+            Assert.That(defaultResult, Is.EqualTo("There is -1 item remaining"));
+        });
+    }
+
+    [Test]
     public void Test_English()
     {
         TestAllResults(
