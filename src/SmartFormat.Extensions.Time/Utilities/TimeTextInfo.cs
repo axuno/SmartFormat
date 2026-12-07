@@ -3,7 +3,6 @@
 // Licensed under the MIT license.
 
 using System;
-using System.Collections.Generic;
 using SmartFormat.Utilities;
 
 namespace SmartFormat.Extensions.Time.Utilities;
@@ -17,6 +16,22 @@ public class TimeTextInfo
     /// The delegate for the plural rule the corresponds to the language of this <see cref="TimeTextInfo"/>.
     /// </summary>
     public PluralRules.PluralRuleDelegate? PluralRule { get; set; }
+
+    /// <summary>
+    /// CLDR Plural Rules say that the plural rules for a language are determined using the absolute value.
+    /// This is the default behavior of this <see cref="TimeTextInfo"/>.
+    /// <para/>
+    /// Setting this property to <see langword="false"/> will use the actual value instead of the absolute value.
+    /// This is considered as a bug and is therefore deprecated.
+    /// <para/>
+    /// Instances returned by <see cref="CommonLanguagesTimeTextInfo.GetTimeTextInfo"/> are shared,
+    /// so changing this value affects all formatting that uses that language.
+    /// </summary>
+    /// <remarks>
+    /// Not recommended. Kept for compatibility.
+    /// Will be removed in a future version.
+    /// </remarks>
+    public bool EvaluatePluralRuleWithAbsoluteValues { get; set; } = true;
 
     /// <summary>
     /// Plural text for "d".
@@ -83,11 +98,11 @@ public class TimeTextInfo
     /// </summary>
     public string[] Ptxt_week { get; set;} = Array.Empty<string>();
 
-    private static string GetValue(PluralRules.PluralRuleDelegate pluralRule, int value, string[] units)
+    private string GetValue(PluralRules.PluralRuleDelegate pluralRule, int value, string[] units)
     {
         // Get the plural index from the plural rule,
         // unless there's only 1 unit in the first place:
-        var pluralIndex = units.Length == 1 ? 0 : pluralRule(Math.Abs((decimal)value), units.Length);
+        var pluralIndex = units.Length == 1 ? 0 : pluralRule(EvaluatePluralRuleWithAbsoluteValues ? Math.Abs((decimal)value) : value, units.Length);
         return string.Format(units[pluralIndex], value);
     }
 

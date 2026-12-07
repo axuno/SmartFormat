@@ -187,6 +187,26 @@ public class TimeFormatterTests
         Assert.That(result, Is.EqualTo("1 day"));
     }
 
+    [Test]
+    public void TimeTextInfo_EvaluatePluralRuleWithAbsoluteValues_Selects_Plural_Form()
+    {
+        var timeTextInfo = new TimeTextInfo
+        {
+            PluralRule = PluralRules.GetPluralRule("en"),
+            Ptxt_day = new[] { "{0} day", "{0} days" }
+        };
+
+        var defaultResult = timeTextInfo.GetUnitText(TimeSpanFormatOptions.RangeDays, -1, false);
+        timeTextInfo.EvaluatePluralRuleWithAbsoluteValues = false;
+        var legacyResult = timeTextInfo.GetUnitText(TimeSpanFormatOptions.RangeDays, -1, false);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(defaultResult, Is.EqualTo("-1 day"));
+            Assert.That(legacyResult, Is.EqualTo("-1 days"));
+        });
+    }
+
 #if NET6_0_OR_GREATER && !LIBRARY_NETSTANDARD
     [Test]
     public void TimeOnlyArgument()
