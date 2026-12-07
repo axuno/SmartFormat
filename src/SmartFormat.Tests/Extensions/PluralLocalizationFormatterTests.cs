@@ -278,6 +278,13 @@ public class PluralLocalizationFormatterTests
             { 101, "one"},
             { 111, "other"},
             { 211, "other"},
+            {0.1m, "one"},
+            {1.1m, "one"},
+            {1.11m, "other"},
+            {1.21m, "one"},
+            {2.31m, "one"},
+            {11.1m, "one"},
+            {21.5m, "other"},
         };
 
         TestAllResults(new CultureInfo(cultureName), "{0:plural:one|other}", expectedResults);

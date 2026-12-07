@@ -305,10 +305,15 @@ public static class PluralRules
             : // one
             1;
     private static PluralRuleDelegate Icelandic => (value, pluralWordsCount) =>
-        value % 10 == 1 && value % 100 != 11
-            ? 0
-            : // one
-            1;
+    {
+        // CLDR: t = 0 and i % 10 = 1 and i % 100 != 11 or t % 10 = 1 and t % 100 != 11
+        var i = decimal.Truncate(value);
+        var t = value - i; // fraction digits without trailing zeros, as an integer
+        while (t != decimal.Truncate(t)) t *= 10;
+        return (t == 0 && i % 10 == 1 && i % 100 != 11) || (t % 10 == 1 && t % 100 != 11)
+            ? 0 // one
+            : 1;
+    };
     private static PluralRuleDelegate Langi => (value, pluralWordsCount) =>
         value switch
         {
