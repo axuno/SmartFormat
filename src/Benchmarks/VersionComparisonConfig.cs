@@ -12,7 +12,7 @@ namespace SmartFormat.Benchmarks;
 /// </summary>
 public static class VersionComparisonConfig
 {
-    public const string DefaultBaseline = "3.6.2";
+    public const string DefaultBaseline = "3.7.0";
 
     public static IConfig Create(string? baselineVersion)
     {
