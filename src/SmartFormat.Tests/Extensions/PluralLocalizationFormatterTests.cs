@@ -281,6 +281,33 @@ public class PluralLocalizationFormatterTests
         TestAllResults(new CultureInfo("en"), $"{{0:plural({cultureName}):one|other}}", expectedResults);
     }
 
+    [TestCase("is")]
+    [TestCase("is-IS")]
+    public void Test_Icelandic(string cultureName)
+    {
+        var expectedResults = new ExpectedResults {
+            {   0, "other"},
+            {   1, "one"},
+            {1.5m, "other"},
+            {   2, "other"},
+            {  11, "other"},
+            {  21, "one"},
+            { 101, "one"},
+            { 111, "other"},
+            { 211, "other"},
+            {0.1m, "one"},
+            {1.1m, "one"},
+            {1.11m, "other"},
+            {1.21m, "one"},
+            {2.31m, "one"},
+            {11.1m, "one"},
+            {21.5m, "other"},
+        };
+
+        TestAllResults(new CultureInfo(cultureName), "{0:plural:one|other}", expectedResults);
+        TestAllResults(new CultureInfo("en"), $"{{0:plural({cultureName}):one|other}}", expectedResults);
+    }
+
     [Test]
     public void Test_Russian()
     {
