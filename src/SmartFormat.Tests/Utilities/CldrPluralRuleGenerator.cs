@@ -355,7 +355,7 @@ internal static class CldrPluralRuleGenerator
                 /// t => Visible fraction digits excluding trailing zeros (e.g., 1.50 => t = 5) 
                 /// e => Always 0 for decimal input
                 /// </summary>
-                private static (decimal n, long i, int v, int w, long f, long t, int e) GetOperands(decimal value)
+                private static (decimal n, decimal i, int v, int w, decimal f, decimal t, int e) GetOperands(decimal value)
                 {
                     // Get absolute value for CLDR rules
                     var n = Math.Abs(value);
@@ -368,7 +368,7 @@ internal static class CldrPluralRuleGenerator
                     var bits = decimal.GetBits(n);
                   
                     // Integer part (before decimal point)
-                    var i = (long) Math.Truncate(n);
+                    var i = Math.Truncate(n);
                   
                     // v = number of visible fractional digits (including trailing zeros)
                     // w = number of significant fractional digits (excluding trailing zeros)  
@@ -378,7 +378,7 @@ internal static class CldrPluralRuleGenerator
                     //     Only numbers like 1.0e6 should have e != 0
                     //     Since we're parsing from regular decimal, e is always 0
                     int v = 0, w = 0, e = 0;
-                    long f = 0, t = 0;
+                    decimal f = 0, t = 0;
 
                     // Extract scale factor - to see how many fractional digits exist
                     // Move scale to the lowest 8 bits and filter lower 5 bits (0-28)
@@ -391,7 +391,7 @@ internal static class CldrPluralRuleGenerator
                       
                         // Calculate fractional part mathematically
                         var fractionalPart = n - i;
-                        f = (long) (fractionalPart * Pow10(scale));
+                        f = Math.Truncate(fractionalPart * Pow10(scale));
                       
                         // Remove trailing zeros for significant fractional digits (w)
                         var temp = f;

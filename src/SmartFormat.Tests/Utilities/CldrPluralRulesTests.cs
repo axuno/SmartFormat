@@ -155,6 +155,31 @@ internal class CldrPluralRulesTests
         }
     }
 
+    [Test]
+    public void Integer_Part_Beyond_Long_Range_Should_Not_Throw()
+    {
+        var rule = CldrPluralRules.GetPluralRule("is");
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(rule.GetCategory(10000000000000000001m), Is.EqualTo(PluralCategory.One));
+            Assert.That(rule.GetCategory(10000000000000000000m), Is.EqualTo(PluralCategory.Other));
+        }
+    }
+
+    [Test]
+    public void Fraction_Digits_Beyond_Long_Range_Should_Not_Throw()
+    {
+        var rule = CldrPluralRules.GetPluralRule("is");
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(rule.GetCategory(1m / 3m), Is.EqualTo(PluralCategory.Other));
+            Assert.That(rule.GetCategory(0.9999999999999999999m), Is.EqualTo(PluralCategory.Other));
+            Assert.That(rule.GetCategory(1.0000000000000000000000000001m), Is.EqualTo(PluralCategory.One));
+        }
+    }
+
 #if NET6_0_OR_GREATER
     [Test, Explicit]
     public void Create_CldrPluralRules_Using_CldrPluralRuleGenerator()
