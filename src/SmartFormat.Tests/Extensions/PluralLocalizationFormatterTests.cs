@@ -308,6 +308,46 @@ public class PluralLocalizationFormatterTests
         TestAllResults(new CultureInfo("en"), $"{{0:plural({cultureName}):one|other}}", expectedResults);
     }
 
+    [TestCase("br")]
+    [TestCase("br-FR")]
+    public void Test_Breton(string cultureName)
+    {
+        var expectedResults = new ExpectedResults {
+            {       0, "other"},
+            {       1, "one"},
+            {       2, "two"},
+            {       3, "few"},
+            {       4, "few"},
+            {       5, "other"},
+            {       6, "other"},
+            {       9, "few"},
+            {      10, "other"},
+            {      11, "other"},
+            {      12, "other"},
+            {      19, "other"},
+            {      21, "one"},
+            {      22, "two"},
+            {      23, "few"},
+            {      29, "few"},
+            {      71, "other"},
+            {      72, "other"},
+            {      74, "other"},
+            {      81, "one"},
+            {      91, "other"},
+            {      92, "other"},
+            {      99, "other"},
+            {     101, "one"},
+            {    1000, "other"},
+            { 1000000, "many"},
+            { 2000000, "many"},
+            {    1.5m, "other"},
+            {   21.5m, "other"},
+        };
+
+        TestAllResults(new CultureInfo(cultureName), "{0:plural:one|two|few|many|other}", expectedResults);
+        TestAllResults(new CultureInfo("en"), $"{{0:plural({cultureName}):one|two|few|many|other}}", expectedResults);
+    }
+
     [Test]
     public void Test_Russian()
     {
