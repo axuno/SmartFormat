@@ -308,6 +308,38 @@ public class PluralLocalizationFormatterTests
         TestAllResults(new CultureInfo("en"), $"{{0:plural({cultureName}):one|other}}", expectedResults);
     }
 
+    [TestCase("lv")]
+    [TestCase("lv-LV")]
+    public void Test_Latvian(string cultureName)
+    {
+        var expectedResults = new ExpectedResults {
+            {    0, "zero"},
+            {    1, "one"},
+            {    2, "other"},
+            {    9, "other"},
+            {   10, "zero"},
+            {   11, "zero"},
+            {   15, "zero"},
+            {   19, "zero"},
+            {   20, "zero"},
+            {   21, "one"},
+            {  100, "zero"},
+            {  101, "one"},
+            {  111, "zero"},
+            {  112, "zero"},
+            { 0.1m, "one"},
+            { 0.5m, "other"},
+            { 1.5m, "other"},
+            {0.15m, "zero"},
+            {1.01m, "one"},
+            {1.11m, "zero"},
+            {2.21m, "one"},
+        };
+
+        TestAllResults(new CultureInfo(cultureName), "{0:plural:zero|one|other}", expectedResults);
+        TestAllResults(new CultureInfo("en"), $"{{0:plural({cultureName}):zero|one|other}}", expectedResults);
+    }
+
     [Test]
     public void Test_Russian()
     {
