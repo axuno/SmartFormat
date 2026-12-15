@@ -1,4 +1,5 @@
-﻿using NUnit.Framework;
+﻿using System.Globalization;
+using NUnit.Framework;
 using SmartFormat.Core.Formatting;
 using SmartFormat.Core.Settings;
 using SmartFormat.Extensions;
@@ -97,7 +98,7 @@ public class TemplateFormatterTests
             Last = "Rippey",
         };
 
-        var actual = smart.Format(format, person);
+        var actual = smart.Format(CultureInfo.InvariantCulture, format, person);
         Assert.That(actual, Is.EqualTo(expected));
     }
 
@@ -160,7 +161,7 @@ public class TemplateFormatterTests
             new { First = "Dwight", Last = "Schrute" },
         };
             
-        var actual = smart.Format(format, (object) people);
+        var actual = smart.Format(CultureInfo.InvariantCulture, format, (object) people);
         Assert.That(actual, Is.EqualTo(expected));
     }
         

@@ -16,6 +16,23 @@ public class DefaultSourceTests
     }
 
     [Test]
+    [SetCulture("ar-SA")]
+    public void Rejects_Negative_Argument_Index()
+    {
+        var smart = GetFormatter();
+        Assert.That(() => smart.Format("{-1}", "first"),
+            Throws.TypeOf<FormattingException>().And.Message.Contains("selector named \"-1\""));
+    }
+
+    [Test]
+    [SetCulture("ar-SA")]
+    public void Parses_Signed_Zero_Argument_Index()
+    {
+        var smart = GetFormatter();
+        Assert.That(smart.Format("{-0}", "first"), Is.EqualTo("first"));
+    }
+
+    [Test]
     public void Call_With_NonNumeric_Placeholder_Should_Fail()
     {
         var smart = GetFormatter();
