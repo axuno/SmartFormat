@@ -7,6 +7,8 @@ using SmartFormat.Extensions;
 namespace SmartFormat.Tests.Extensions;
 
 [TestFixture]
+[SetCulture("en-US")] // ToUpper/ToLower depend on culture (e.g. tr-TR dotted/dotless I)
+[SetUICulture("en-US")] // StringSource reads CurrentUICulture when no format provider is given
 public class TemplateFormatterTests
 {
     private static SmartFormatter GetFormatterWithRegisteredTemplates(CaseSensitivityType caseSensitivity)
