@@ -44,7 +44,7 @@ public class PluralLocalizationFormatterTests
     public void Explicit_Formatter_With_Not_Enough_Parameters_Should_Throw()
     {
         var smart = Smart.CreateDefaultSmartFormat();
-        Assert.That(() => smart.Format("{0:plural:One}", 1), Throws.Exception.TypeOf<FormattingException>());
+        Assert.That(() => smart.Format(CultureInfo.GetCultureInfo("en"), "{0:plural:One}", 1), Throws.Exception.TypeOf<FormattingException>());
     }
 
     [Test]
