@@ -30,6 +30,13 @@ public class SubStringFormatterTests
     }
 
     [Test]
+    [SetCulture("ar-SA")]
+    public void Negative_Arguments_Accept_Ascii_Minus()
+    {
+        Assert.That(GetFormatter().Format("{Name:substr(-4,-1)}", _person), Is.EqualTo("Joh"));
+    }
+
+    [Test]
     public void NoParentheses_Should_Work()
     {
         var smart = GetFormatter();

@@ -3,6 +3,7 @@
 // Licensed under the MIT license.
 
 using System;
+using System.Globalization;
 using SmartFormat.Core.Extensions;
 using SmartFormat.Core.Formatting;
 
@@ -119,8 +120,8 @@ public class SubStringFormatter : IFormatter
 
     private static (int startPos, int length) GetStartAndLength(ReadOnlySpan<char> currentValue, string[] parameters)
     {
-        var startPos = int.Parse(parameters[0]);
-        var length = parameters.Length > 1 ? int.Parse(parameters[1]) : 0;
+        var startPos = int.Parse(parameters[0], CultureInfo.InvariantCulture);
+        var length = parameters.Length > 1 ? int.Parse(parameters[1], CultureInfo.InvariantCulture) : 0;
         if (startPos < 0)
             startPos = currentValue.Length + startPos;
         if (startPos > currentValue.Length)
