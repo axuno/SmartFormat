@@ -35,6 +35,7 @@ public class ReflectionSourceTests
 
 #if NET
     [Test]
+    [SetCulture("en-US")]
     public void DateOnly_TimeOnly()
     {
         var date = new DateOnly(2023, 12, 31);

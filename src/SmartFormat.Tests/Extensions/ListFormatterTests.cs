@@ -190,6 +190,24 @@ public class ListFormatterTests
     }
 
     [Test]
+    [SetCulture("ar-SA")]
+    public void Rejects_Negative_List_Index()
+    {
+        var smart = Smart.CreateDefaultSmartFormat();
+        Assert.That(() => smart.Format("{Items.[-1]}", new { Items = new[] { "first" } }),
+            Throws.TypeOf<FormattingException>().And.Message.Contains("selector named \"-1\""));
+    }
+
+    [Test]
+    [SetCulture("ar-SA")]
+    public void Parses_Signed_Zero_List_Index()
+    {
+        var smart = Smart.CreateDefaultSmartFormat();
+        Assert.That(smart.Format("{Items[-0]}", new { Items = new[] { "first" } }), Is.EqualTo("first"));
+    }
+
+    [Test]
+    [SetCulture("en-US")]
     public void WithThreadPool_ShouldNotMixUpCollectionIndex()
     {
         var savedMode = ThreadSafeMode.SwitchOn();

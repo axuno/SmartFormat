@@ -188,6 +188,7 @@ public class TimeFormatterTests
     }
 
     [Test]
+    [SetCulture("en-US")]
     public void TimeTextInfo_EvaluatePluralRuleWithAbsoluteValues_Selects_Plural_Form()
     {
         var timeTextInfo = new TimeTextInfo

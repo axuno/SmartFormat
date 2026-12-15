@@ -523,7 +523,7 @@ public class PluralLocalizationFormatterTests
             .AddExtensions(new PluralLocalizationFormatter { SplitChar = '~'},
                 new DefaultFormatter());
             
-        var result = smart.Format(format, data);
+        var result = smart.Format(CultureInfo.GetCultureInfo("en"), format, data);
         Assert.That(result, Is.EqualTo(expected));
     }
 

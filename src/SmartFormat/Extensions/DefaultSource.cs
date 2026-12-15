@@ -2,6 +2,7 @@
 // Copyright SmartFormat Project maintainers and contributors.
 // Licensed under the MIT license.
 
+using System.Globalization;
 using SmartFormat.Core.Extensions;
 using SmartFormat.Core.Parsing;
 
@@ -22,9 +23,9 @@ public class DefaultSource : Source
         var selector = selectorInfo.SelectorText;
         var formatDetails = selectorInfo.FormatDetails;
 
-        if (int.TryParse(selector, out var selectorValue)
+        if (int.TryParse(selector, NumberStyles.Integer, CultureInfo.InvariantCulture, out var selectorValue)
             && selectorInfo.SelectorIndex == 0
-            && selectorValue < formatDetails.OriginalArgs.Count
+            && selectorValue >= 0 && selectorValue < formatDetails.OriginalArgs.Count
             && selectorInfo.SelectorOperator == string.Empty)
         {
             // Argument Index:

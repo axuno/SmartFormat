@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections;
+using System.Globalization;
 using System.Threading;
 using SmartFormat.Core.Extensions;
 using SmartFormat.Core.Formatting;
@@ -89,8 +90,9 @@ public class ListFormatter : IFormatter, ISource, IInitializer
         
         // See if we're trying to access a specific index:
         var isAbsolute = selectorInfo.SelectorIndex == 0 && selectorInfo.SelectorOperator.Length == 0;
-        if (!isAbsolute && int.TryParse(selector, out var itemIndex) &&
-            itemIndex < currentList.Count)
+        if (!isAbsolute &&
+            int.TryParse(selector, NumberStyles.Integer, CultureInfo.InvariantCulture, out var itemIndex) &&
+            itemIndex >= 0 && itemIndex < currentList.Count)
         {
             // The current is a List, and the selector is a number
             // let's return the List item:
