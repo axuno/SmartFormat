@@ -269,6 +269,16 @@ public class ParserTests
     }
 
     [Test]
+    [SetCulture("ar-SA")]
+    public void Negative_Alignment_RoundTrips_With_Ascii_Minus()
+    {
+        using var format = GetRegularParser().ParseFormat("{0,-10}");
+        var placeholder = (Placeholder) format.Items[0];
+        Assert.That(placeholder.Alignment, Is.EqualTo(-10));
+        Assert.That(placeholder.ToString(), Is.EqualTo("{0,-10}"));
+    }
+
+    [Test]
     public void Test_Format_With_Alignment()
     {
         var parser = GetRegularParser();

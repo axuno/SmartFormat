@@ -5,6 +5,7 @@
 using System;
 using System.Buffers;
 using System.Collections.Generic;
+using System.Globalization;
 using SmartFormat.Core.Settings;
 using SmartFormat.Pooling.ObjectPools;
 using SmartFormat.Pooling.SmartPools;
@@ -140,7 +141,7 @@ public class Placeholder : FormatItem
         // 2. The alignment is an integer value
         if (selector.OperatorLength > 0 
             && selector.Operator[0] == ParserSettings.AlignmentOperator 
-            && int.TryParse(selector.RawText, out var alignment))
+            && int.TryParse(selector.RawText, NumberStyles.Integer, CultureInfo.InvariantCulture, out var alignment))
         {
             Alignment = alignment;
         }
@@ -244,7 +245,7 @@ public class Placeholder : FormatItem
         if (Alignment != 0)
         {
             buffer.Write(ParserSettings.AlignmentOperator);
-            buffer.Write(Alignment.ToString());
+            buffer.Write(Alignment.ToString(CultureInfo.InvariantCulture));
         }
 
         if (FormatterName != string.Empty)

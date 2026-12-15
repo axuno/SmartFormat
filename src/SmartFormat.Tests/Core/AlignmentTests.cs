@@ -67,9 +67,10 @@ public class AlignmentTests
         smart.AddExtensions(new ChooseFormatter());
 
         var data = new {Number = 2};
-        var format = $"{{Number,{alignment}:choose(1|2|3):one|two|three}}";
+        var width = alignment.ToString(CultureInfo.InvariantCulture);
+        var format = $"{{Number,{width}:choose(1|2|3):one|two|three}}";
         var result = smart.Format(format, data);
-        var expected = string.Format($"{{0,{alignment}}}", "two");
+        var expected = string.Format($"{{0,{width}}}", "two");
         Assert.That(result, Is.EqualTo(expected));
     }
 
@@ -87,8 +88,9 @@ public class AlignmentTests
         var smart = GetSimpleFormatter().AddExtensions((IFormatter) new ListFormatter());
 
         var items = new [] { "one", "two", "three" };
-        var result = smart.Format($"{{items,{alignment}:list:{{}}|, |, and }}", new { items }); // important: not only "items" as the parameter
-        var expected = string.Format($"{{0,{alignment}}}, {{1,{alignment}}}, and {{2,{alignment}}}", items);
+        var width = alignment.ToString(CultureInfo.InvariantCulture);
+        var result = smart.Format($"{{items,{width}:list:{{}}|, |, and }}", new { items }); // important: not only "items" as the parameter
+        var expected = string.Format($"{{0,{width}}}, {{1,{width}}}, and {{2,{width}}}", items);
         Assert.That(result, Is.EqualTo(expected));
     }
 
