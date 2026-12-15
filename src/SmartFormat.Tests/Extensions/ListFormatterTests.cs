@@ -227,7 +227,7 @@ public class ListFormatterTests
                 var smart = new SmartFormatter()
                     .AddExtensions(new StringSource(), new ListFormatter(), new DefaultSource())
                     .AddExtensions(new DefaultFormatter());
-                var ret = smart.Format(format, wheres);
+                var ret = smart.Format(CultureInfo.InvariantCulture, format, wheres);
 
                 Task.Delay(5 * (int) (val ?? 100)).Wait();
                 return ret;
