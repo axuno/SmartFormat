@@ -326,9 +326,24 @@ public static class PluralRules
         (value % 10).BetweenWithoutFraction(2, 9) && !(value % 100).BetweenWithoutFraction(11, 19) ? 1 : // few
         2;
     private static PluralRuleDelegate Latvian => (value, pluralWordsCount) =>
-        value == 0 ? 0 : // zero
-        value % 10 == 1 && value % 100 != 11 ? 1 :
-        2;
+    {
+        // CLDR: zero: n % 10 = 0 or n % 100 = 11..19 or v = 2 and f % 100 = 11..19
+        //       one:  n % 10 = 1 and n % 100 != 11 or v = 2 and f % 10 = 1 and f % 100 != 11 or v != 2 and f % 10 = 1
+        var v = (decimal.GetBits(value)[3] >> 16) & 0xFF; // number of visible fraction digits
+        var f = value - decimal.Truncate(value); // visible fraction digits, as an integer
+        for (var i = 0; i < v; i++) f *= 10;
+
+        if (value % 10 == 0 || (value % 100).BetweenWithoutFraction(11, 19) ||
+            (v == 2 && (f % 100).BetweenWithoutFraction(11, 19)))
+            return 0; // zero
+
+        if ((value % 10 == 1 && value % 100 != 11) ||
+            (v == 2 && f % 10 == 1 && f % 100 != 11) ||
+            (v != 2 && f % 10 == 1))
+            return 1; // one
+
+        return 2; // other
+    };
     private static PluralRuleDelegate Macedonian => (value, pluralWordsCount) =>
         value % 10 == 1 && value % 100 != 11
             ? 0
