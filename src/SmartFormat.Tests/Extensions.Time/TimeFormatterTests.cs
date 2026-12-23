@@ -124,6 +124,33 @@ public class TimeFormatterTests
     }
 
     [Test]
+    public void NestedListFormat_With_Cached_Format_Can_Be_Reused()
+    {
+        var smart = GetFormatter();
+        var culture = CultureInfo.GetCultureInfo("en");
+        using var format = smart.Parser.ParseFormat("{0:time:abbr {:list:|, | and }}");
+
+        var first = smart.Format(culture, format, new TimeSpan(1, 1, 1, 1));
+        var second = smart.Format(culture, format, new TimeSpan(0, 2, 3, 4));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(first, Is.EqualTo("1d, 1h, 1m and 1s"));
+            Assert.That(second, Is.EqualTo("2h, 3m and 4s"));
+        });
+    }
+
+    [Test]
+    public void NestedListFormat_For_List_Of_TimeSpans()
+    {
+        var smart = GetFormatter();
+        var timeSpans = new[] { new TimeSpan(1, 1, 1, 1), new TimeSpan(0, 2, 3, 4), new TimeSpan(0, 0, 5, 6) };
+        var actual = smart.Format(CultureInfo.GetCultureInfo("en"),
+            "{0:list:{:time:abbr {:list:|, | and }}|; }", (object) timeSpans);
+        Assert.That(actual, Is.EqualTo("1d, 1h, 1m and 1s; 2h, 3m and 4s; 5m and 6s"));
+    }
+
+    [Test]
     public void DefaultFormatOptions_Can_Be_Set()
     {
         var formatter = new TimeFormatter {DefaultFormatOptions = TimeSpanFormatOptions.RangeDays};

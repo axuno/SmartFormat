@@ -48,11 +48,12 @@ public class PoolBalanceTests
     {
         const string indexPlaceholders = "All items: {0[0]}, {0[1]}, and {0[2]}";
         const string listPlaceholders = "Total items: {0.Count}. All items: {0:list:{}|, |, and }";
+        const string timePlaceholders = "Elapsed: {0:time:abbr {:list:{}|, | and }}";
         var list = new List<int> { 1, 2, 3 };
             
         var smart = new SmartFormatter()
             .AddExtensions(new ListFormatter(), new StringSource(), new ReflectionSource(), new DefaultSource())
-            .AddExtensions(new DefaultFormatter());
+            .AddExtensions(new TimeFormatter(), new DefaultFormatter());
 
         // Do some formatting work
         for (var i = 0; i < 4; i++)
@@ -71,6 +72,11 @@ public class PoolBalanceTests
             {
                 _ = smart.Format(formatParsed, list);
                 _ = smart.Format(formatParsed, list);
+            }
+            using (var formatParsed = new Parser().ParseFormat(timePlaceholders))
+            {
+                _ = smart.Format(formatParsed, new TimeSpan(1, 1, 1, 1));
+                _ = smart.Format(formatParsed, new TimeSpan(1, 1, 1, 1));
             }
         }
     }
