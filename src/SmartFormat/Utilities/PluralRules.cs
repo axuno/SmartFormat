@@ -273,15 +273,18 @@ public static class PluralRules
         (value % 100).BetweenWithoutFraction(11, 99) ? 4 : // many
         5; // other
     private static PluralRuleDelegate Breton => (value, pluralWordsCount) =>
-        value switch
-        {
-            0 => 0, // zero
-            1 => 1, // one
-            2 => 2, // two
-            3 => 3, // few
-            6 => 4, // many
-            _ => 5  // other
-        }; 
+        // CLDR: one: n % 10 = 1 and n % 100 != 11,71,91
+        //       two: n % 10 = 2 and n % 100 != 12,72,92
+        //       few: n % 10 = 3..4,9 and n % 100 != 10..19,70..79,90..99
+        //       many: n != 0 and n % 1000000 = 0
+        value % 10 == 1 && value % 100 is not (11 or 71 or 91) ? 0 : // one
+        value % 10 == 2 && value % 100 is not (12 or 72 or 92) ? 1 : // two
+        ((value % 10).BetweenWithoutFraction(3, 4) || value % 10 == 9)
+        && !(value % 100).BetweenWithoutFraction(10, 19)
+        && !(value % 100).BetweenWithoutFraction(70, 79)
+        && !(value % 100).BetweenWithoutFraction(90, 99) ? 2 : // few
+        value != 0 && value % 1000000 == 0 ? 3 : // many
+        4; // other
     private static PluralRuleDelegate Czech => (value, pluralWordsCount) =>
         value == 0 ? 0 : // zero
         value == 1 ? 1 : // one
