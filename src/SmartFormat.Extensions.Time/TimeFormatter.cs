@@ -151,11 +151,12 @@ public class TimeFormatter : IFormatter
 
         if (format is { Length: > 1, HasNested: true })
         {
-            // Remove the format for the TimeFormatter
-            format.Items.RemoveAt(0);
+            // Skip the format for the TimeFormatter.
+            // The parsed format must not be modified, because it may be used again.
+            using var childFormat = format.Substring(format.Items[0].EndIndex - format.StartIndex);
             // Try to invoke the child format - usually the ListFormatter
             // to format the list of time parts
-            formattingInfo.FormatAsChild(format, timeParts);
+            formattingInfo.FormatAsChild(childFormat, timeParts);
             return true;
         }
 
