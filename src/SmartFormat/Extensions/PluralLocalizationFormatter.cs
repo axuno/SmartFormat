@@ -3,6 +3,7 @@
 // Licensed under the MIT license.
 
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -143,6 +144,11 @@ public class PluralLocalizationFormatter : IFormatter
                 break;
             case IEnumerable<object> objects:
                 value = objects.Count();
+                break;
+            // Collections of value types are not IEnumerable<object>.
+            // They are left to other formatters in case of auto-detection.
+            case IEnumerable items when !useAutoDetection && items is not string:
+                value = items is ICollection collection ? collection.Count : items.Cast<object>().Count();
                 break;
             default:
             {
