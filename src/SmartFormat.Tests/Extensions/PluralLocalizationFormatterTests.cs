@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -402,12 +403,43 @@ public class PluralLocalizationFormatterTests
     [TestCase("{0:plural:zero|one|many}", new string[0], "zero")]
     [TestCase("{0:plural:zero|one|many}", new[] { "alice" }, "one")]
     [TestCase("{0:plural:zero|one|many}", new[] { "alice", "bob" }, "many")]
+    [TestCase("{0:plural:zero|one|many}", new int[0], "zero")]
+    [TestCase("{0:plural:zero|one|many}", new[] { 5 }, "one")]
+    [TestCase("{0:plural:zero|one|many}", new[] { 5, 6 }, "many")]
     public void Should_Allow_IEnumerable_Parameter(string format, object arg0, string expectedResult)
     {
         var smart = GetFormatter();
         var culture = new CultureInfo("en-US");
         var actualResult = smart.Format(culture, format, arg0);
         Assert.That(actualResult, Is.EqualTo(expectedResult));
+    }
+
+    [Test]
+    public void Should_Count_Items_Of_Value_Type_Collections()
+    {
+        var smart = GetFormatter();
+        var culture = new CultureInfo("en-US");
+        const string format = "{0:plural:zero|one|many}";
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(smart.Format(culture, format, new List<int> { 5 }), Is.EqualTo("one"));
+            Assert.That(smart.Format(culture, format, new HashSet<Guid> { Guid.Empty }), Is.EqualTo("one"));
+            Assert.That(smart.Format(culture, format, new Dictionary<string, int> { { "a", 5 }, { "b", 6 } }), Is.EqualTo("many"));
+            Assert.That(smart.Format(culture, format, new ArrayList { 5, "b" }), Is.EqualTo("many"));
+            Assert.That(smart.Format(culture, format, Enumerable.Range(5, 2)), Is.EqualTo("many"));
+        });
+    }
+
+    [Test]
+    public void AutoDetect_Should_Leave_Value_Type_Collections_To_Other_Formatters()
+    {
+        var smart = new SmartFormatter()
+            .AddExtensions(new ListFormatter(), new DefaultSource())
+            .InsertExtension(0, new PluralLocalizationFormatter())
+            .AddExtensions(new DefaultFormatter());
+
+        Assert.That(smart.Format("{0:{}|, }", new[] { 5, 6 }, "more"), Is.EqualTo("5, 6"));
     }
 
     [Test]
