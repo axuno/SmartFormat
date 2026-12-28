@@ -1,7 +1,7 @@
 <img src="https://raw.githubusercontent.com/axuno/SmartFormat/main/SmartFormat.svg" width="100" alt="Logo">
 
 [![GitHub release](https://img.shields.io/github/release/axuno/smartformat.net.svg?sort=semver)](https://github.com/axuno/SmartFormat/releases/latest)
-[![License: MIT](https://img.shields.io/badge/License-MIT-brightgreen.svg)](https://github.com/axuno/SmartFormat/blob/main/License.txt)
+[![License: MIT](https://img.shields.io/badge/License-MIT-brightgreen.svg)](LICENSE.md)
 [![Linux Tests](https://github.com/axuno/SmartFormat/actions/workflows/LinuxTestsTfm.yml/badge.svg)](https://github.com/axuno/SmartFormat/actions/workflows/LinuxTestsTfm.yml?branch=main)
 [![Windows Tests](https://github.com/axuno/SmartFormat/actions/workflows/CodeQuality.yml/badge.svg)](https://github.com/axuno/SmartFormat/actions/workflows/CodeQuality.yml?branch=main)
 [![codecov](https://codecov.io/gh/axuno/SmartFormat/branch/main/graph/badge.svg)](https://codecov.io/gh/axuno/SmartFormat)
