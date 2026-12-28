@@ -309,6 +309,43 @@ public class PluralLocalizationFormatterTests
         TestAllResults(new CultureInfo("en"), $"{{0:plural({cultureName}):one|other}}", expectedResults);
     }
 
+    [TestCase("fil")]
+    [TestCase("fil-PH")]
+    [TestCase("tl")]
+    public void Test_Filipino(string cultureName)
+    {
+        var expectedResults = new ExpectedResults {
+            {    0, "one"},
+            {    1, "one"},
+            {    2, "one"},
+            {    3, "one"},
+            {    4, "other"},
+            {    5, "one"},
+            {    6, "other"},
+            {    7, "one"},
+            {    8, "one"},
+            {    9, "other"},
+            {   10, "one"},
+            {   13, "one"},
+            {   14, "other"},
+            {   16, "other"},
+            {   19, "other"},
+            {   21, "one"},
+            {   24, "other"},
+            {  100, "one"},
+            {  104, "other"},
+            { 1000, "one"},
+            { 0.4m, "other"},
+            { 1.5m, "one"},
+            { 1.6m, "other"},
+            {24.1m, "one"},
+            {1.41m, "one"},
+        };
+
+        TestAllResults(new CultureInfo(cultureName), "{0:plural:one|other}", expectedResults);
+        TestAllResults(new CultureInfo("en"), $"{{0:plural({cultureName}):one|other}}", expectedResults);
+    }
+
 [TestCase("br")]
     [TestCase("br-FR")]
     public void Test_Breton(string cultureName)

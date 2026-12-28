@@ -122,14 +122,12 @@ public static class PluralRules
             { "ak", DualWithZero }, // Akan
             { "am", DualWithZero }, // Amharic
             { "bh", DualWithZero }, // Bihari
-            { "fil", DualWithZero }, // Filipino
             { "guw", DualWithZero }, // Gun
             { "hi", DualWithZero }, // Hindi
             { "ln", DualWithZero }, // Lingala
             { "mg", DualWithZero }, // Malagasy
             { "nso", DualWithZero }, // Northern Sotho
             { "ti", DualWithZero }, // Tigrinya
-            { "tl", DualWithZero }, // Tagalog
             { "wa", DualWithZero }, // Walloon
             // DualFromZeroToTwo: one (n == 0..2 fractionate and n != 2), other
             { "ff", DualFromZeroToTwo }, // Fulah
@@ -163,6 +161,9 @@ public static class PluralRules
             { "cs", Czech },
             // Welsh
             { "cy", Welsh },
+            // Filipino
+            { "fil", Filipino },
+            { "tl", Filipino }, // Tagalog
             // Manx
             { "gv", Manx },
             // Icelandic
@@ -302,6 +303,16 @@ public static class PluralRules
             6 => 4, // many
             _ => 5  // other
         };
+    private static PluralRuleDelegate Filipino => (value, pluralWordsCount) =>
+    {
+        // CLDR: one: v = 0 and i = 1,2,3 or v = 0 and i % 10 != 4,6,9 or v != 0 and f % 10 != 4,6,9
+        // This only depends on the last visible digit, with or without a fraction.
+        var v = (decimal.GetBits(value)[3] >> 16) & 0xFF; // number of visible fraction digits
+        var digits = value;
+        for (var i = 0; i < v; i++) digits *= 10;
+
+        return digits % 10 is 4 or 6 or 9 ? 1 : 0;
+    };
     private static PluralRuleDelegate Manx => (value, pluralWordsCount) =>
         (value % 10).BetweenWithoutFraction(1, 2) || value % 20 == 0
             ? 0
