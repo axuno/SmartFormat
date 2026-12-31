@@ -25,6 +25,17 @@ public class ConditionalFormatterTests
         smart.Test(format, args, expected);
     }
 
+    [TestCase(int.MaxValue + 1L)]
+    [TestCase(uint.MaxValue)]
+    [TestCase(ulong.MaxValue)]
+    [TestCase(3e9f)]
+    [TestCase(3e9)]
+    public void Test_Numbers_Exceeding_Int32(object number)
+    {
+        var smart = Smart.CreateDefaultSmartFormat();
+        Assert.That(smart.Format("{0:cond:Zero|One|Other}", number), Is.EqualTo("Other"));
+    }
+
     [TestCase("{0.Friends.0:{FirstName} is a {Gender:cond:man|woman}.}","Jim is a man.")]
     [TestCase( "{0.Friends.1:{FirstName} is a {Gender:cond:man|woman}.}","Pam is a woman.")]
     [TestCase("{2.DayOfWeek:cond:Sunday|Monday|Some other day} / {3.DayOfWeek:cond:Sunday|Monday|Some other day}","Sunday / Some other day")]

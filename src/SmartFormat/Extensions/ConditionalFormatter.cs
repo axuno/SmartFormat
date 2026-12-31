@@ -110,10 +110,10 @@ public class ConditionalFormatter : IFormatter
         // Determine the Current item's Type:
         if (currentIsConvertible)
         {
-            if (currentNumber < 0)
+            if (currentNumber < 0 || currentNumber >= paramCount - 1)
                 paramIndex = paramCount - 1;
             else
-                paramIndex = Math.Min((int) Math.Floor(currentNumber), paramCount - 1);
+                paramIndex = (int) Math.Floor(currentNumber);
         }
         else switch (current)
         {
