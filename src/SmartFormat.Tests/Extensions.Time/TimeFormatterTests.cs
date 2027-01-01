@@ -204,6 +204,36 @@ public class TimeFormatterTests
         Assert.That(actual, Is.EqualTo(expected));
     }
 
+    [TestCase("-00:00:00.4", "{0:time:}", "less than 1 second")]
+    [TestCase("-00:00:30", "{0:time:}", "-30 seconds")]
+    [TestCase("-00:01:30", "{0:time:}", "-1 minute -30 seconds")]
+    [TestCase("-00:01:30", "{0:time:abbr}", "-1m -30s")]
+    [TestCase("-01:00:00", "{0:time:}", "-1 hour")]
+    [TestCase("-1.01:01:01", "{0:time:}", "-1 day -1 hour -1 minute -1 second")]
+    [TestCase("-1.01:01:01", "{0:time:short}", "-1 day")]
+    [TestCase("-01:00:02", "{0:time:fill}", "-1 hour 0 minutes -2 seconds")]
+    [TestCase("-01:00:02", "{0:time:full}", "0 days -1 hour 0 minutes -2 seconds")]
+    [TestCase("-12:00:00", "{0:time:hours}", "-12 hours")]
+    [TestCase("-00:01:30", "{0:time: {:list:|, | and }}", "-1 minute and -30 seconds")]
+    public void Negative_TimeSpan_Should_Have_Negative_Values(string timeSpan, string format, string expected)
+    {
+        var smart = GetFormatter();
+        var actual = smart.Format(CultureInfo.GetCultureInfo("en"), format, TimeSpan.Parse(timeSpan, CultureInfo.InvariantCulture));
+        Assert.That(actual, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void DateTime_In_The_Future_Should_Format_As_Negative_TimeSpan()
+    {
+        var smart = GetFormatter();
+        var now = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc);
+        SystemTime.SetDateTime(now);
+
+        var actual = smart.Format(CultureInfo.GetCultureInfo("en"), "{0:time:}", now.AddSeconds(90));
+        Assert.That(actual, Is.EqualTo("-1 minute -30 seconds"));
+        SystemTime.ResetDateTime();
+    }
+
     [Test]
     public void TimeSpanRoundedToString()
     {
