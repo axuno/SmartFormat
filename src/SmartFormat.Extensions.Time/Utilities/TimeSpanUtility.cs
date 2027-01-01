@@ -76,7 +76,7 @@ public static class TimeSpanUtility
         _truncate = options.Mask(TimeSpanFormatOptionsPresets.Truncate).AllFlags().First();
         _lessThan = options.Mask(TimeSpanFormatOptionsPresets.LessThan) != TimeSpanFormatOptions.LessThanOff;
         _abbreviate = options.Mask(TimeSpanFormatOptionsPresets.Abbreviate) != TimeSpanFormatOptions.AbbreviateOff;
-        _round = _lessThan ? (Func<double, double>) Math.Floor : Math.Ceiling;
+        _round = _lessThan ? (Func<double, double>) Math.Truncate : Math.Ceiling;
         _timeTextInfo = timeTextInfo;
 
         switch (_rangeMin)
@@ -100,6 +100,10 @@ public static class TimeSpanUtility
                 fromTime = TimeSpan.FromMilliseconds(_round(fromTime.TotalMilliseconds));
                 break;
         }
+
+        // A negative TimeSpan is split into units like a positive one, and each value gets the negative sign:
+        var isNegative = fromTime < TimeSpan.Zero;
+        if (isNegative) fromTime = fromTime.Negate();
 
         // Create our result:
         var result = new List<string>();
@@ -146,7 +150,7 @@ public static class TimeSpanUtility
             // Output the value:
             if (displayThisValue)
             {
-                var unitTitle = _timeTextInfo.GetUnitText(i, value, _abbreviate);
+                var unitTitle = _timeTextInfo.GetUnitText(i, isNegative ? -value : value, _abbreviate);
                 if (!string.IsNullOrEmpty(unitTitle)) result.Add(unitTitle);
             }
         }
